@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "11:11",
+    "name": "ElevenEleven",
     "slug": "eleven-eleven",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.zaidalkhatib.eleveneleven",
       "infoPlist": {
         "CFBundleDisplayName": "11:11",
-        "CFBundleName": "11:11",
+        "CFBundleName": "ElevenEleven",
         "NSPhotoLibraryUsageDescription": "11:11 uses your photo library so you can add a profile photo.",
         "NSCameraUsageDescription": "11:11 uses the camera so you can take a profile photo.",
         "ITSAppUsesNonExemptEncryption": false
