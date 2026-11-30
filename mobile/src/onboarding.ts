@@ -47,8 +47,8 @@ export const ageOptions = Array.from({ length: 63 }, (_, i) => `${i + 18}`);
  * Cut ~half of the prior inventory; looks / ethnicity / faith / politics stay.
  */
 export const personalityQuestions = [
-  { key: "gender", section: "The basics", title: "How do you describe your gender?", options: ["Male", "Female", "Non-binary", "Another identity", "Questioning"], helper: "Use the description that feels right for you." },
-  { key: "interestedIn", section: "The basics", title: "Who are you open to meeting?", options: ["Men", "Women", "Men and women"], helper: "So we know who to introduce you to." },
+  { key: "gender", section: "The basics", title: "How do you describe your gender?", options: ["Male", "Female", "Non-binary", "Another identity", "Questioning", "Prefer not to say"], helper: "Use the description that feels right for you." },
+  { key: "interestedIn", section: "The basics", title: "Who are you open to meeting?", options: ["Men", "Women", "Men and women", "Non-binary people", "Everyone", "Prefer not to say"], helper: "So we know who to introduce you to." },
   { key: "age", section: "The basics", title: "How old are you?", options: ageOptions, helper: "Scroll to your age, then tap to select. Used for pairing, not shown as a public boast." },
   { key: "ethnicity", section: "The basics", title: "How do you describe your ethnic background?", options: ["Black or African heritage", "East Asian", "South Asian", "Southeast Asian", "Middle Eastern or North African", "Hispanic or Latino", "White or European heritage", "Indigenous or Native heritage", "Pacific Islander", "Mixed heritage", "Another background"], max: 3, helper: "Your identity is yours to describe." },
   { key: "languages", section: "The basics", title: "Which languages feel like home?", options: ["English", "Arabic", "Spanish", "French", "Mandarin", "Cantonese", "Hindi", "Urdu", "Portuguese", "German", "Korean", "Japanese", "Tagalog", "Vietnamese", "ASL", "Another language"], max: 4, helper: "The languages you feel comfortable connecting in." },

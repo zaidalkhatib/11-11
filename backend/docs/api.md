@@ -11,6 +11,8 @@ JSON only. Private paths require a validated bearer token. All `/api/v1/me/` res
 | PUT `/api/v1/me/profile` | displayName, dateOfBirth ISO date or null, expectedVersion, optional photoUrl | own profile; null expectedVersion creates only, numeric version updates only; blank photoUrl leaves existing |
 | DELETE `/api/v1/me/account` | bearer | `{state:ACCOUNT_DELETED}`; erases profile, answers, interests, push tokens, matches involving the owner; idempotent if already gone |
 | PUT `/api/v1/me/push-token` | bearer, token, platform | `{state:PUSH_TOKEN_SAVED}`; upserts Expo/device push token for the owner |
+
+When `OUTBOX_ENABLED=true`, a worker drains `MATCH_CONFIRMED` outbox rows to Expo Push using stored tokens (no venue/partner details in the payload).
 | GET `/api/v1/me/answers` | bearer | `{revision,answers}` snapshot plus strong ETag |
 | PUT `/api/v1/me/answers/{questionId}` | If-Match plus version, status, choices, sensitiveConsent | `{revision}` and new ETag; replaces own answer conditionally |
 | DELETE `/api/v1/me/answers/{questionId}` | bearer + If-Match | `{revision}` and new ETag; conditional deletion |

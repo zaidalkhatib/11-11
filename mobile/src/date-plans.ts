@@ -10,8 +10,8 @@ export type DatePlan = {
   area?: string;
   waiting: boolean;
   notify: boolean;
-  demoMatched: boolean;
-  confirmed?: boolean;
+  /** Server MATCHED only — never invent client-side (D-028). */
+  matched: boolean;
 };
 
 const WEEKDAY_INDEX: Record<string, number> = {
@@ -141,7 +141,7 @@ export type PlanAction =
   | { type: "remove"; itineraryId: string }
   | { type: "reset" };
 /** Active invite after sliding to join — drives Events availability and Invites cards. */
-export const hasActiveInvite = (plan: DatePlan) => plan.waiting || plan.demoMatched;
+export const hasActiveInvite = (plan: DatePlan) => plan.waiting || plan.matched;
 export const availableDinnerItineraries = (
   plans: DatePlan[],
   slots: readonly DinnerItinerary[] = dinnerItineraries,
@@ -217,7 +217,7 @@ export function plansReducer(plans: DatePlan[], action: PlanAction): DatePlan[] 
         area: action.area,
         waiting: false,
         notify: true,
-        demoMatched: false,
+        matched: false,
       },
     ];
   }
@@ -225,8 +225,8 @@ export function plansReducer(plans: DatePlan[], action: PlanAction): DatePlan[] 
   return plans.map((plan) => {
     if (plan.itineraryId !== action.itineraryId) return plan;
     const next = { ...plan, ...action.patch };
-    // Interest (waiting) must not force demoMatched — server interest ≠ match.
-    if (!hasActiveInvite(next)) next.confirmed = false;
+    // Interest (waiting) must not force matched — only invitation state === MATCHED.
+    if (next.waiting && action.patch.matched === undefined) next.matched = plan.matched;
     return next;
   });
 }

@@ -27,3 +27,6 @@ app:
     enabled: ${MATCHING_ENABLED:false}
     interval-ms: ${MATCHING_INTERVAL_MS:3600000}
     require-identity-verified: ${MATCHING_REQUIRE_VERIFIED:true}
+  outbox:
+    enabled: ${OUTBOX_ENABLED:false}
+    interval-ms: ${OUTBOX_INTERVAL_MS:60000}

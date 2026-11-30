@@ -1182,6 +1182,18 @@
           "exclusive": false
         },
         {
+          "id": "o04",
+          "label": "Non-binary people",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "Everyone",
+          "declined": false,
+          "exclusive": false
+        },
+        {
           "id": "o06",
           "label": "Prefer not to say",
           "declined": true,

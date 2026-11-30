@@ -233,7 +233,7 @@ export function DateHome({
   dispatch: React.Dispatch<PlanAction>;
   reduce: boolean;
   itineraries?: readonly DinnerItinerary[];
-  /** When true, slide-to-join records server interest (never demoMatched). */
+  /** When true, slide-to-join records server interest (never invents a match). */
   useApi?: boolean;
   /** After a successful join — typed entrance, then invite details. */
   onJoined?: (payload: { itineraryId: string; title: string; meta: string }) => void;
@@ -256,7 +256,7 @@ export function DateHome({
     setStage("join");
   };
 
-  const finishJoin = (id: string, matched: boolean) => {
+  const finishJoin = (id: string) => {
     const slot = selected ?? itineraries.find((item) => item.id === id) ?? null;
     const title = slot?.area ? `Dinner in\n${sentenceWords(slot.area)}` : slot?.title ?? "Dinner";
     const meta = slot ? formatEventWhen(slot) : "";
@@ -265,7 +265,7 @@ export function DateHome({
       itineraryId: id,
       patch: {
         waiting: true,
-        demoMatched: matched,
+        matched: false,
         notify: true,
       },
     });
@@ -378,7 +378,7 @@ export function DateHome({
                   return;
                 }
                 void joinEvent(id)
-                  .then(() => finishJoin(id, false))
+                  .then(() => finishJoin(id))
                   .catch(() => {
                     dispatch({ type: "remove", itineraryId: id });
                     setStage("itineraries");
@@ -417,7 +417,7 @@ export function ActiveInvite({
   const dinnerTitle = plan.area ? `Dinner in ${sentenceWords(plan.area)}` : "Dinner";
   const when = formatEventWhen(plan);
   const youLabel = name.trim() || "You";
-  const matched = !!(plan.demoMatched || plan.confirmed);
+  const matched = plan.matched;
   const [confirmLeave, setConfirmLeave] = useState(false);
   const opacity = useRef(new Animated.Value(reveal && open ? 1 : 0)).current;
   const shift = useRef(new Animated.Value(reveal && open ? 0 : 18)).current;

@@ -1136,15 +1136,13 @@ function Home({ answers, reduce }: { answers: Answers; reduce: boolean }) {
             time: slot.time,
             area: slot.area,
           });
-          const matched = inv.state === "MATCHED";
           planDispatch({
             type: "patch",
             itineraryId: id,
             patch: {
               waiting: true,
-              demoMatched: matched,
+              matched: inv.state === "MATCHED",
               notify: true,
-              confirmed: matched,
             },
           });
         }
@@ -1164,7 +1162,7 @@ function Home({ answers, reduce }: { answers: Answers; reduce: boolean }) {
   }, [planDispatch]);
   const cancelInterest = (id: string) => {
     const plan = plans.find((p) => p.itineraryId === id);
-    if (plan?.demoMatched || plan?.confirmed) {
+    if (plan?.matched) {
       Alert.alert("Already matched", "This dinner is confirmed. Cancel from support once that flow exists.");
       return;
     }

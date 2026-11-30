@@ -52,7 +52,7 @@ test("joining one dinner hides only that itinerary from events", () => {
   plans = plansReducer(plans, {
     type: "patch",
     itineraryId: "fri-gaslamp",
-    patch: { waiting: true, demoMatched: true },
+    patch: { waiting: true, matched: true },
   });
   const open = availableDinnerItineraries(plans);
   assert.equal(open.some((slot) => slot.id === "fri-gaslamp"), false);
@@ -80,12 +80,12 @@ test("multiple dinners can be active invites at once", () => {
   plans = plansReducer(plans, {
     type: "patch",
     itineraryId: "fri-gaslamp",
-    patch: { waiting: true, demoMatched: true },
+    patch: { waiting: true, matched: true },
   });
   plans = plansReducer(plans, {
     type: "patch",
     itineraryId: "sun-la-jolla",
-    patch: { waiting: true, demoMatched: true },
+    patch: { waiting: true, matched: true },
   });
   assert.equal(plans.filter(hasActiveInvite).length, 2);
   assert.equal(availableDinnerItineraries(plans).length, dinnerItineraries.length - 2);
@@ -125,7 +125,7 @@ test("canceling an invite returns that dinner to events", () => {
   plans = plansReducer(plans, {
     type: "patch",
     itineraryId: "fri-gaslamp",
-    patch: { waiting: true, demoMatched: true },
+    patch: { waiting: true, matched: true },
   });
   plans = plansReducer(plans, { type: "remove", itineraryId: "fri-gaslamp" });
   assert.equal(availableDinnerItineraries(plans).some((slot) => slot.id === "fri-gaslamp"), true);

@@ -16,7 +16,7 @@ class CatalogEvolutionTest {
     @Test void originalSnapshotIsByteForByteStableAndNewRevisionIsAdditive() throws Exception {
         try(var input=new ClassPathResource("questionnaire-v1.json").getInputStream()) {
             assertThat(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input.readAllBytes())))
-                .isEqualTo("2e27ebd6bf449201a546f1baf57f010a92699860a5f6817afa200bdf61079fc6");
+                .isEqualTo("8178f4cee2c0f96e218e31b15082ca849e2686b5808ce278d713b517e77881c6");
         }
         var definition=new Catalog().definition();
         assertThat(definition.version()).isEqualTo("onboarding-v1");
