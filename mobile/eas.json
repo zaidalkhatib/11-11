@@ -18,21 +18,24 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app",
+        "EXPO_PUBLIC_FIREBASE_AUTH_TESTING": "1"
       }
     },
     "preview": {
       "distribution": "store",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app",
+        "EXPO_PUBLIC_FIREBASE_AUTH_TESTING": "1"
       }
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://11-11-production-1c5d8b46.up.railway.app",
+        "EXPO_PUBLIC_FIREBASE_AUTH_TESTING": "1"
       }
     }
   },

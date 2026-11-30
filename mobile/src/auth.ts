@@ -15,9 +15,12 @@ export function isExpoGo(): boolean {
   return Constants.appOwnership === "expo";
 }
 
+/** Native store builds + Expo Go use Firebase test numbers (no real SMS yet). */
 function allowAuthTestingBypass(): boolean {
   if (process.env.EXPO_PUBLIC_FIREBASE_AUTH_TESTING === "1") return true;
-  return isExpoGo();
+  if (process.env.EXPO_PUBLIC_FIREBASE_AUTH_TESTING === "0") return false;
+  // Default: bypass on native and Expo Go until RN Firebase + APNs ships.
+  return isExpoGo() || Platform.OS !== "web";
 }
 
 let idToken: string | null = null;
@@ -25,12 +28,14 @@ let verificationId: string | null = null;
 
 /**
  * Stub ApplicationVerifier for environments without a reCAPTCHA WebView.
+ * Firebase always calls `_reset()` in a finally block — it must exist.
  * Works with Firebase Console → Phone → Phone numbers for testing when
- * appVerificationDisabledForTesting is enabled. Real numbers need native Auth later.
+ * appVerificationDisabledForTesting is enabled.
  */
-const testingVerifier: ApplicationVerifier = {
+const testingVerifier: ApplicationVerifier & { _reset: () => void } = {
   type: "recaptcha",
   verify: () => Promise.resolve("test"),
+  _reset: () => undefined,
 };
 
 export function toE164Us(phone: string): string {
@@ -76,7 +81,7 @@ export async function refreshAuthIdToken(): Promise<string | null> {
 function enableAuthTestingMode(): void {
   if (!allowAuthTestingBypass()) return;
   const auth = getFirebaseAuth();
-  // Expo Go / EXPO_PUBLIC_FIREBASE_AUTH_TESTING only — pairs with Firebase test numbers.
+  // Pairs with Firebase Console → Phone → Phone numbers for testing.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (auth.settings as any).appVerificationDisabledForTesting = true;
 }
@@ -90,9 +95,11 @@ export async function sendPhoneCode(
   enableAuthTestingMode();
   const provider = new PhoneAuthProvider(auth);
   const e164 = toE164Us(phone);
-  // Native store builds no longer ship expo-firebase-recaptcha (breaks CocoaPods).
-  // Use a stub verifier; real SMS on-device requires Firebase test numbers for now,
-  // or a later @react-native-firebase/auth + APNs setup.
+  if (e164.replace(/\D/g, "").length < 11) {
+    throw new Error("invalid-phone-number");
+  }
+  // Native store builds do not ship expo-firebase-recaptcha. Use the stub verifier
+  // with Firebase test numbers until @react-native-firebase/auth + APNs is wired.
   const primary =
     verifier ??
     (allowAuthTestingBypass() || Platform.OS !== "web" ? testingVerifier : null);
@@ -101,9 +108,11 @@ export async function sendPhoneCode(
     verificationId = await provider.verifyPhoneNumber(e164, primary);
   } catch (first) {
     if (!allowAuthTestingBypass() && Platform.OS === "web") throw first;
-    verificationId = await provider.verifyPhoneNumber(e164, testingVerifier).catch(() => {
+    try {
+      verificationId = await provider.verifyPhoneNumber(e164, testingVerifier);
+    } catch {
       throw first;
-    });
+    }
   }
 }
 
@@ -128,17 +137,22 @@ export function authErrorMessage(error: unknown): string {
   if (message.includes("PHONE_VERIFIER_REQUIRED")) {
     return "Phone verification isn’t available in this build yet.";
   }
+  if (
+    message.includes("is not a function") ||
+    message.includes("is not a function") ||
+    code.includes("argument-error") ||
+    message.includes("ARGUMENT_ERROR") ||
+    code.includes("missing-client-identifier") ||
+    message.includes("reCAPTCHA") ||
+    message.includes("captcha")
+  ) {
+    return "Use a Firebase test phone number (Authentication → Phone → Phone numbers for testing) and its fixed code. Real SMS isn’t enabled on this build yet.";
+  }
   if (code.includes("invalid-phone-number") || message.includes("invalid-phone-number")) {
     return "That phone number doesn’t look valid.";
   }
   if (code.includes("too-many-requests") || message.includes("too-many-requests")) {
     return "Too many attempts. Wait a bit and try again.";
-  }
-  if (code.includes("missing-client-identifier") || message.includes("reCAPTCHA")) {
-    return "Add this number under Firebase → Phone → Phone numbers for testing, then use the fixed code.";
-  }
-  if (code.includes("argument-error") || message.includes("ARGUMENT_ERROR")) {
-    return "Verification failed to start. Use a Firebase test number from Authentication settings.";
   }
   return message.slice(0, 140) || "Couldn’t send a code. Check the number and try again.";
 }
