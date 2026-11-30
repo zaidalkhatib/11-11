@@ -7,6 +7,7 @@ import {
   type User,
 } from "firebase/auth";
 import Constants from "expo-constants";
+import { Platform } from "react-native";
 import { getFirebaseAuth, isFirebaseConfigured } from "./firebase";
 
 /** Expo Go cannot complete native phone reCAPTCHA / APNs verification. */
@@ -22,7 +23,11 @@ function allowAuthTestingBypass(): boolean {
 let idToken: string | null = null;
 let verificationId: string | null = null;
 
-/** Stub verifier for Firebase test numbers when native reCAPTCHA is unavailable (Expo Go). */
+/**
+ * Stub ApplicationVerifier for environments without a reCAPTCHA WebView.
+ * Works with Firebase Console → Phone → Phone numbers for testing when
+ * appVerificationDisabledForTesting is enabled. Real numbers need native Auth later.
+ */
 const testingVerifier: ApplicationVerifier = {
   type: "recaptcha",
   verify: () => Promise.resolve("test"),
@@ -71,7 +76,7 @@ export async function refreshAuthIdToken(): Promise<string | null> {
 function enableAuthTestingMode(): void {
   if (!allowAuthTestingBypass()) return;
   const auth = getFirebaseAuth();
-  // Expo Go / explicit test flag only — never in store or EAS dev-client builds.
+  // Expo Go / EXPO_PUBLIC_FIREBASE_AUTH_TESTING only — pairs with Firebase test numbers.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (auth.settings as any).appVerificationDisabledForTesting = true;
 }
@@ -85,13 +90,17 @@ export async function sendPhoneCode(
   enableAuthTestingMode();
   const provider = new PhoneAuthProvider(auth);
   const e164 = toE164Us(phone);
-  const primary = verifier ?? (allowAuthTestingBypass() ? testingVerifier : null);
+  // Native store builds no longer ship expo-firebase-recaptcha (breaks CocoaPods).
+  // Use a stub verifier; real SMS on-device requires Firebase test numbers for now,
+  // or a later @react-native-firebase/auth + APNs setup.
+  const primary =
+    verifier ??
+    (allowAuthTestingBypass() || Platform.OS !== "web" ? testingVerifier : null);
   if (!primary) throw new Error("PHONE_VERIFIER_REQUIRED");
   try {
     verificationId = await provider.verifyPhoneNumber(e164, primary);
   } catch (first) {
-    if (!allowAuthTestingBypass()) throw first;
-    // Expo Go often lacks native reCAPTCHA — retry with the testing stub.
+    if (!allowAuthTestingBypass() && Platform.OS === "web") throw first;
     verificationId = await provider.verifyPhoneNumber(e164, testingVerifier).catch(() => {
       throw first;
     });
@@ -116,6 +125,9 @@ export function authErrorMessage(error: unknown): string {
       ? String((error as { code?: string }).code ?? "")
       : "";
   const message = error instanceof Error ? error.message : String(error ?? "");
+  if (message.includes("PHONE_VERIFIER_REQUIRED")) {
+    return "Phone verification isn’t available in this build yet.";
+  }
   if (code.includes("invalid-phone-number") || message.includes("invalid-phone-number")) {
     return "That phone number doesn’t look valid.";
   }
@@ -123,10 +135,10 @@ export function authErrorMessage(error: unknown): string {
     return "Too many attempts. Wait a bit and try again.";
   }
   if (code.includes("missing-client-identifier") || message.includes("reCAPTCHA")) {
-    return "Verification isn’t available in this build. Use a Firebase test number, or a dev build.";
+    return "Add this number under Firebase → Phone → Phone numbers for testing, then use the fixed code.";
   }
   if (code.includes("argument-error") || message.includes("ARGUMENT_ERROR")) {
-    return "Verification failed to start. Try the test number from Firebase settings.";
+    return "Verification failed to start. Use a Firebase test number from Authentication settings.";
   }
   return message.slice(0, 140) || "Couldn’t send a code. Check the number and try again.";
 }

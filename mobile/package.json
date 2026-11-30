@@ -10,7 +10,6 @@
     "expo-constants": "~58.0.15",
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
-    "expo-firebase-recaptcha": "^2.3.1",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image-picker": "~58.0.10",

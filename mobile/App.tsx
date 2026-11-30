@@ -79,10 +79,9 @@ import {
   updateProfileAndAnswers,
 } from "./src/api";
 import { authErrorMessage, confirmPhoneCode, sendPhoneCode } from "./src/auth";
-import { getFirebaseWebConfig, isFirebaseConfigured } from "./src/firebase";
+import { isFirebaseConfigured } from "./src/firebase";
 import { uploadProfilePhoto } from "./src/photo";
 import { registerDevicePushToken } from "./src/push";
-import { FirebaseRecaptchaVerifierModal } from "expo-firebase-recaptcha";
 
 type InviteEntranceState = { itineraryId: string; title: string; meta: string };
 type HomeTab = "Events" | "Invites" | "You";
@@ -1338,7 +1337,6 @@ export default function AppContent() {
   const [signingIn, setSigningIn] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
-  const recaptchaRef = useRef<FirebaseRecaptchaVerifierModal>(null);
   const homeFade = useRef(new Animated.Value(unlocked ? 1 : 0)).current;
   const next = () => {
     const now = Date.now();
@@ -1353,8 +1351,7 @@ export default function AppContent() {
       void (async () => {
         try {
           if (isFirebaseConfigured()) {
-            // Prefer modal verifier when present; auth.ts falls back for Expo Go test numbers.
-            await sendPhoneCode(phone, recaptchaRef.current ?? undefined);
+            await sendPhoneCode(phone);
             setOtpCode("");
             dispatch({ type: "awaitCode", phone });
             return;
@@ -1449,13 +1446,6 @@ export default function AppContent() {
   return (
     <View style={s.outer}>
       <StatusBar style="light" />
-      {isFirebaseConfigured() ? (
-        <FirebaseRecaptchaVerifierModal
-          ref={recaptchaRef}
-          firebaseConfig={getFirebaseWebConfig()}
-          attemptInvisibleVerification
-        />
-      ) : null}
       <View style={[s.appFrame, width > 600 && s.desktopFrame]}>
         <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
           <KeyboardAvoidingView
