@@ -1,22 +1,17 @@
 {
   "expo": {
-    "name": "11:11",
+    "name": "ElevenEleven",
     "slug": "eleven-eleven",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#21151f",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#21151f"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.zaidalkhatib.eleveneleven",
-      "buildNumber": "1",
       "infoPlist": {
+        "CFBundleDisplayName": "11:11",
         "NSPhotoLibraryUsageDescription": "11:11 uses your photo library so you can add a profile photo.",
         "NSCameraUsageDescription": "11:11 uses the camera so you can take a profile photo.",
         "ITSAppUsesNonExemptEncryption": false
@@ -49,7 +44,16 @@
         {
           "color": "#21151f"
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#21151f"
+        }
+      ],
+      "expo-font"
     ],
     "scheme": "eleveneleven",
     "extra": {
