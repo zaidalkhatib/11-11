@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 const API_BASE = (process.env.ADMIN_API_BASE_URL
   || process.env.NEXT_PUBLIC_API_BASE_URL
-  || "https://11-11-production-1c5d8b46.up.railway.app").replace(/\/$/, "");
+  || (process.env.NODE_ENV !== "production" ? "http://127.0.0.1:8081" : "https://11-11-production-1c5d8b46.up.railway.app")
+).replace(/\/$/, "");
 
 async function proxy(req: NextRequest, path: string[]) {
   const key = req.headers.get("x-admin-key") || "";
