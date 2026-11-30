@@ -31,6 +31,8 @@ public class MatchingPreviewService {
             case "o01" -> Set.of(Gender.MAN);
             case "o02" -> Set.of(Gender.WOMAN);
             case "o03" -> Set.of(Gender.MAN, Gender.WOMAN);
+            case "o04" -> Set.of(Gender.NON_BINARY);
+            case "o05" -> Set.of(Gender.MAN, Gender.WOMAN, Gender.NON_BINARY, Gender.OTHER);
             default -> Set.of();
         };
         boolean suspended=Boolean.TRUE.equals(db.queryForObject("SELECT suspended FROM profile WHERE owner_id=?",Boolean.class,owner));

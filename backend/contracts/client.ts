@@ -152,6 +152,7 @@ export function createClient(
       dateOfBirth: string | null;
       expectedVersion: number | null;
       photoUrl?: string | null;
+      phoneE164?: string | null;
     }) => request<Profile>('/me/profile', 'PUT', body),
     deleteAccount: () => request<{ state: 'ACCOUNT_DELETED' }>('/me/account', 'DELETE'),
     savePushToken: (body: { token: string; platform: string }) =>

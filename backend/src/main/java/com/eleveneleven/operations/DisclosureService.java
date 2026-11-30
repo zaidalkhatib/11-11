@@ -1,6 +1,7 @@
 package com.eleveneleven.operations;
 import java.time.*;
 import java.util.*;
+import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import com.eleveneleven.api.ApiException;
@@ -12,7 +13,7 @@ public class DisclosureService {
     public DisclosureService(JdbcTemplate db,SafetyService safety,Clock clock) { this.db=db;this.safety=safety;this.clock=clock; }
     @org.springframework.transaction.annotation.Transactional
     public Disclosure read(String owner,UUID arrangement) {
-        var rows=db.queryForList("SELECT a.event_id,a.state,e.neighborhood,e.starts_at,e.ends_at,e.time_zone FROM date_arrangement a JOIN experience e ON e.id=a.event_id JOIN date_participant p ON p.arrangement_id=a.id AND p.event_id=a.event_id WHERE a.id=? AND p.owner_id=?",arrangement,owner);
+        var rows=db.queryForList("SELECT a.event_id,a.state,a.disclosure_override,e.neighborhood,e.starts_at,e.ends_at,e.time_zone FROM date_arrangement a JOIN experience e ON e.id=a.event_id JOIN date_participant p ON p.arrangement_id=a.id AND p.event_id=a.event_id WHERE a.id=? AND p.owner_id=?",arrangement,owner);
         if(rows.isEmpty()) throw new ApiException(404,"DATE_NOT_FOUND");
         var row=rows.getFirst(); var event=(UUID)row.get("event_id");
         var start=(OffsetDateTime)row.get("starts_at"); var end=(OffsetDateTime)row.get("ends_at");
@@ -28,14 +29,26 @@ public class DisclosureService {
             safe=other.isPresent() && !safety.excluded(owner,(String)other.get().get("owner_id"));
             if(safe) partner=(String)other.get().get("display_name");
         }
+        String override = Objects.toString(row.get("disclosure_override"), "AUTO");
         boolean today=zone!=null && LocalDate.now(clock.withZone(zone)).equals(start.atZoneSameInstant(zone).toLocalDate());
         boolean confirmed=db.queryForObject("SELECT COUNT(*) FROM booking_request WHERE event_id=? AND state='CONFIRMED' AND confirmation_reference IS NOT NULL",Integer.class,event)==1;
-        boolean reveal=safe && today && clock.instant().isBefore(end.toInstant()) && row.get("state").equals("CONFIRMED") && confirmed;
+        boolean reveal;
+        if ("FORCE_HIDE".equals(override) || !safe || !row.get("state").equals("CONFIRMED")) {
+            reveal = false;
+        } else if ("FORCE_REVEAL".equals(override)) {
+            reveal = true;
+        } else {
+            reveal = today && clock.instant().isBefore(end.toInstant()) && confirmed;
+        }
         String venue=null,address=null;
         if(reveal) {
             var venues=db.queryForList("SELECT venue_name,venue_address FROM event_private WHERE event_id=?",event);
-            if(venues.isEmpty()) reveal=false;
-            else {venue=(String)venues.getFirst().get("venue_name");address=(String)venues.getFirst().get("venue_address");}
+            if(venues.isEmpty()) {
+                if (!"FORCE_REVEAL".equals(override)) reveal=false;
+            } else {
+                venue=(String)venues.getFirst().get("venue_name");
+                address=(String)venues.getFirst().get("venue_address");
+            }
         }
         return new Disclosure(event,(String)row.get("neighborhood"),start,zone==null?null:zone.getId(),reveal?"REVEALED":"HIDDEN",reveal?venue:null,reveal?address:null,reveal?partner:null);
     }

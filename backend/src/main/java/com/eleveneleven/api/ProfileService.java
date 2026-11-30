@@ -10,18 +10,21 @@ import com.eleveneleven.questionnaire.Catalog;
 
 @Service
 public class ProfileService {
-    public record Update(@NotBlank @Size(max=30) String displayName, @Past LocalDate dateOfBirth, @Min(0) Long expectedVersion, @Size(max=500) String photoUrl) {
+    public record Update(@NotBlank @Size(max=30) String displayName, @Past LocalDate dateOfBirth, @Min(0) Long expectedVersion, @Size(max=500) String photoUrl, @Size(max=20) String phoneE164) {
         public Update(String displayName, LocalDate dateOfBirth, Long expectedVersion) {
-            this(displayName, dateOfBirth, expectedVersion, null);
+            this(displayName, dateOfBirth, expectedVersion, null, null);
+        }
+        public Update(String displayName, LocalDate dateOfBirth, Long expectedVersion, String photoUrl) {
+            this(displayName, dateOfBirth, expectedVersion, photoUrl, null);
         }
     }
-    public record Profile(String displayName, LocalDate dateOfBirth, long version, boolean identityVerified, String photoUrl) {}
+    public record Profile(String displayName, LocalDate dateOfBirth, long version, boolean identityVerified, String photoUrl, String phoneE164) {}
     public record PushTokenUpdate(@NotBlank @Size(max=512) String token, @NotBlank @Size(max=20) String platform) {}
     private final JdbcTemplate db;
     private final Catalog catalog;
     public ProfileService(JdbcTemplate db,Catalog catalog) { this.db=db; this.catalog=catalog; }
     public Profile get(String owner) {
-        return db.query("SELECT * FROM profile WHERE owner_id=?", (r,n) -> new Profile(r.getString("display_name"),r.getObject("date_of_birth",LocalDate.class),r.getLong("version"),r.getBoolean("identity_verified"),r.getString("photo_url")),owner)
+        return db.query("SELECT * FROM profile WHERE owner_id=?", (r,n) -> new Profile(r.getString("display_name"),r.getObject("date_of_birth",LocalDate.class),r.getLong("version"),r.getBoolean("identity_verified"),r.getString("photo_url"),r.getString("phone_e164")),owner)
                 .stream().findFirst().orElseThrow(() -> new ApiException(404,"PROFILE_REQUIRED"));
     }
     public void lock(String owner) {
@@ -32,15 +35,31 @@ public class ProfileService {
     public Profile put(String owner,Update u) {
         if (u.dateOfBirth()!=null && u.dateOfBirth().isAfter(LocalDate.now(ZoneOffset.UTC).minusYears(18)))
             throw new ApiException(400,"ADULTS_ONLY");
+        String phone = normalizePhone(u.phoneE164());
+        if (phone != null) assertPhoneAllowed(phone);
         if (u.expectedVersion()==null) {
-            db.update("INSERT INTO profile(owner_id,display_name,date_of_birth,photo_url) VALUES (?,?,?,?)",owner,u.displayName().trim(),u.dateOfBirth(),blankToNull(u.photoUrl()));
+            db.update("INSERT INTO profile(owner_id,display_name,date_of_birth,photo_url,phone_e164) VALUES (?,?,?,?,?)",owner,u.displayName().trim(),u.dateOfBirth(),blankToNull(u.photoUrl()),phone);
         } else {
             // DOB change invalidates any previous verification; clients can never set verification.
-            int count=db.update("UPDATE profile SET display_name=?,date_of_birth=?,photo_url=COALESCE(?,photo_url),identity_verified=FALSE,version=version+1 WHERE owner_id=? AND version=?",
-                    u.displayName().trim(),u.dateOfBirth(),blankToNull(u.photoUrl()),owner,u.expectedVersion());
+            int count=db.update("UPDATE profile SET display_name=?,date_of_birth=?,photo_url=COALESCE(?,photo_url),phone_e164=COALESCE(?,phone_e164),identity_verified=FALSE,version=version+1 WHERE owner_id=? AND version=?",
+                    u.displayName().trim(),u.dateOfBirth(),blankToNull(u.photoUrl()),phone,owner,u.expectedVersion());
             if (count!=1) throw new ApiException(409,"STALE_PROFILE");
         }
         return get(owner);
+    }
+    public void assertPhoneAllowed(String phoneE164) {
+        Integer banned = db.queryForObject("SELECT COUNT(*) FROM phone_ban WHERE phone_e164=?", Integer.class, phoneE164);
+        if (banned != null && banned > 0) throw new ApiException(403, "PHONE_BANNED");
+    }
+    public static String normalizePhone(String raw) {
+        if (raw == null) return null;
+        String digits = raw.replaceAll("\\D", "");
+        if (digits.length() == 11 && digits.startsWith("1")) digits = digits.substring(1);
+        if (digits.length() != 10) {
+            String trimmed = raw.trim();
+            return trimmed.isEmpty() ? null : trimmed;
+        }
+        return "+1" + digits;
     }
     @Transactional
     public void savePushToken(String owner, PushTokenUpdate update) {

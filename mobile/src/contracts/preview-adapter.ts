@@ -26,8 +26,9 @@ export function prepareProfile(
   dateOfBirth: string | null,
   expectedVersion: number | null,
   photoUrl: string | null = null,
+  phoneE164: string | null = null,
 ) {
-  return { displayName: preview.name.trim(), dateOfBirth, expectedVersion, photoUrl };
+  return { displayName: preview.name.trim(), dateOfBirth, expectedVersion, photoUrl, phoneE164 };
 }
 /** A preview type (Dinner etc.) can never become an event selection. */
 export function selectScheduledEvent(events: Event[], explicitEventId: string): Event {

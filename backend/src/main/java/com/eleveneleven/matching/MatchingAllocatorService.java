@@ -84,7 +84,7 @@ public class MatchingAllocatorService {
             scored.sort(Comparator.comparingDouble(Scored::score).reversed());
             // One 1:1 pair per experience (current capacity model).
             for (Scored pick : scored) {
-                if (lockPair(event, pick.a(), pick.b(), pick.score())) {
+                if (lockPair(event, pick.a(), pick.b(), pick.score()) != null) {
                     pairs++;
                     break;
                 }
@@ -109,15 +109,54 @@ public class MatchingAllocatorService {
         return count != null && count > 0;
     }
 
-    private boolean lockPair(UUID event, String a, String b, double score) {
+    /** Staff/ops lock. Ensures interests exist, then locks the pair. */
+    @Transactional
+    public UUID adminLockPair(UUID event, String a, String b) {
+        if (a == null || b == null || a.equals(b)) throw new com.eleveneleven.api.ApiException(400, "INVALID_PAIR");
+        ensureInterest(a, event);
+        ensureInterest(b, event);
+        UUID arrangement = lockPair(event, a, b, 0);
+        if (arrangement == null) throw new com.eleveneleven.api.ApiException(409, "PAIR_LOCK_FAILED");
+        return arrangement;
+    }
+
+    @Transactional
+    public void adminUnmatch(UUID arrangementId) {
+        var rows = db.queryForList("SELECT event_id, state FROM date_arrangement WHERE id=? FOR UPDATE", arrangementId);
+        if (rows.isEmpty()) throw new com.eleveneleven.api.ApiException(404, "ARRANGEMENT_NOT_FOUND");
+        UUID event = (UUID) rows.getFirst().get("event_id");
+        db.update("DELETE FROM match_notification WHERE arrangement_id=?", arrangementId);
+        db.update("DELETE FROM date_participant WHERE arrangement_id=?", arrangementId);
+        db.update("UPDATE date_arrangement SET state='CANCELLED' WHERE id=?", arrangementId);
+        var booking = db.queryForList("SELECT id, state FROM booking_request WHERE event_id=?", event);
+        if (!booking.isEmpty() && !"CANCELLED".equals(booking.getFirst().get("state"))) {
+            db.update("UPDATE booking_request SET state='CANCELLED', version=version+1 WHERE event_id=?", event);
+            db.update(
+                    "INSERT INTO outbox(id,aggregate_id,event_type) VALUES (?,?,?)",
+                    UUID.randomUUID(),
+                    booking.getFirst().get("id").toString(),
+                    "BOOKING_CANCELLED");
+        }
+        db.update("UPDATE experience SET interest_open=TRUE WHERE id=? AND starts_at>CURRENT_TIMESTAMP", event);
+    }
+
+    private void ensureInterest(String owner, UUID event) {
+        profiles.get(owner);
+        Integer n = db.queryForObject("SELECT COUNT(*) FROM event_interest WHERE owner_id=? AND event_id=?", Integer.class, owner, event);
+        if (n == null || n == 0) {
+            db.update("INSERT INTO event_interest(owner_id,event_id) VALUES (?,?)", owner, event);
+        }
+    }
+
+    UUID lockPair(UUID event, String a, String b, double score) {
         // Re-check no arrangement under row lock.
         db.queryForList("SELECT id FROM experience WHERE id=? FOR UPDATE", event);
         Integer arranged = db.queryForObject("SELECT COUNT(*) FROM date_arrangement WHERE event_id=? AND state<>'CANCELLED'", Integer.class, event);
-        if (arranged != null && arranged > 0) return false;
-        if (previouslyMatched(a, b)) return false;
+        if (arranged != null && arranged > 0) return null;
+        if (previouslyMatched(a, b)) return null;
         Integer stillA = db.queryForObject("SELECT COUNT(*) FROM event_interest WHERE owner_id=? AND event_id=?", Integer.class, a, event);
         Integer stillB = db.queryForObject("SELECT COUNT(*) FROM event_interest WHERE owner_id=? AND event_id=?", Integer.class, b, event);
-        if (stillA == null || stillA == 0 || stillB == null || stillB == 0) return false;
+        if (stillA == null || stillA == 0 || stillB == null || stillB == 0) return null;
 
         UUID arrangement = UUID.randomUUID();
         db.update("INSERT INTO date_arrangement(id,event_id,state) VALUES (?,?, 'CONFIRMED')", arrangement, event);
@@ -138,7 +177,7 @@ public class MatchingAllocatorService {
         // One pair fills this experience; release other waiters back to the pool.
         db.update("DELETE FROM event_interest WHERE event_id=? AND owner_id NOT IN (?,?)", event, a, b);
         db.update("UPDATE experience SET interest_open=FALSE WHERE id=?", event);
-        return true;
+        return arrangement;
     }
 
     Candidate candidate(String owner, UUID event) {

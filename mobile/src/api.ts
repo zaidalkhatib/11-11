@@ -130,11 +130,15 @@ export async function createProfileAndAnswers(answers: Answers) {
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 404) return failure(error);
   }
+  const digits = answers.phone.replace(/\D/g, "");
+  const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  const phoneE164 = national.length === 10 ? `+1${national}` : null;
   const profileUpdate = prepareProfile(
     previewFromAnswers(answers),
     dob,
     expectedVersion,
     remotePhotoUrl(answers),
+    phoneE164,
   );
   const saved = await saveProfile(api, profileUpdate);
   if (saved.state !== "acknowledged") return saved;
