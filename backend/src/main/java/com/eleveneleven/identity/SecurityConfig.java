@@ -1,7 +1,9 @@
 package com.eleveneleven.identity;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
@@ -21,18 +23,25 @@ public class SecurityConfig {
     SecurityFilterChain security(HttpSecurity http, ObjectProvider<JwtDecoder> injected,
             AdminKeyFilter adminKeyFilter,
             @Value("${app.auth.issuer:}") String issuer,
-            @Value("${app.auth.audience}") String audience,
+            @Value("${app.auth.audience:}") String audience,
             @Value("${app.admin.cors-origins:}") String corsOrigins) throws Exception {
         JwtDecoder decoder = injected.getIfAvailable();
         if (decoder == null && !issuer.isBlank()) {
-            if (!issuer.startsWith("https://") || audience.isBlank())
-                throw new IllegalStateException("A trusted HTTPS issuer and audience are required");
+            if (!issuer.startsWith("https://"))
+                throw new IllegalStateException("A trusted HTTPS issuer is required");
+            Set<String> allowedAudiences = allowedAudiences(issuer, audience);
+            if (allowedAudiences.isEmpty())
+                throw new IllegalStateException("A trusted audience is required (set AUTH_AUDIENCE or use a Firebase AUTH_ISSUER)");
             NimbusJwtDecoder configured = JwtDecoders.fromIssuerLocation(issuer);
             configured.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                    JwtValidators.createDefaultWithIssuer(issuer), token ->
-                    token.getAudience().contains(audience) && token.getSubject() != null && !token.getSubject().isBlank()
-                            ? OAuth2TokenValidatorResult.success()
-                            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"))));
+                    JwtValidators.createDefaultWithIssuer(issuer), token -> {
+                        boolean audienceOk = token.getAudience() != null
+                                && token.getAudience().stream().anyMatch(allowedAudiences::contains);
+                        boolean subjectOk = token.getSubject() != null && !token.getSubject().isBlank();
+                        return audienceOk && subjectOk
+                                ? OAuth2TokenValidatorResult.success()
+                                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+                    }));
             decoder = configured;
         }
         http.headers(h -> h.addHeaderWriter((request, response) -> {
@@ -57,6 +66,19 @@ public class SecurityConfig {
         if (decoder != null) { JwtDecoder finalDecoder = decoder; http.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(finalDecoder))); }
         http.exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.sendError(401)));
         return http.build();
+    }
+
+    /** Firebase ID tokens use the project id as `aud`; also accept an explicit AUTH_AUDIENCE. */
+    static Set<String> allowedAudiences(String issuer, String audience) {
+        Set<String> allowed = new HashSet<>();
+        if (audience != null && !audience.isBlank()) {
+            Arrays.stream(audience.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(allowed::add);
+        }
+        if (issuer.startsWith("https://securetoken.google.com/")) {
+            String projectId = issuer.substring("https://securetoken.google.com/".length()).replaceAll("/+$", "");
+            if (!projectId.isBlank()) allowed.add(projectId);
+        }
+        return allowed;
     }
 
     private static CorsConfigurationSource cors(String originsCsv) {

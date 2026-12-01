@@ -19,7 +19,8 @@ spring:
 app:
   auth:
     issuer: ${AUTH_ISSUER:}
-    audience: ${AUTH_AUDIENCE:eleven-eleven-api}
+    # Firebase ID tokens use the project id as `aud`. Leave blank to derive from AUTH_ISSUER.
+    audience: ${AUTH_AUDIENCE:}
   local-dev:
     jwt-secret: ${LOCAL_DEV_JWT_SECRET:}
     auto-partner: ${LOCAL_DEV_AUTO_PARTNER:false}

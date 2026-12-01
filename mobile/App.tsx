@@ -889,16 +889,18 @@ function Conditions({
           setSaveError(`Could not prepare profile (${code}). Check answers and try again.`);
         }
       } else if (result.state === "incomplete") {
-        setSaveError("Some answers did not save. Retry after the API is ready.");
+        setSaveError("Some answers did not save. Please try again.");
       } else if (result.state === "conflict") {
-        setSaveError(`Save conflict (${result.code}). Pull to refresh profile state, then try again.`);
-      } else if (result.state === "unauthorized" || result.state === "rejected" || result.state === "unconfirmed") {
-        setSaveError(`Save failed (${result.code}). Check local-dev API on 127.0.0.1:8080.`);
+        setSaveError(`Save conflict (${result.code}). Try again in a moment.`);
+      } else if (result.state === "unauthorized") {
+        setSaveError("Your sign-in expired. Go back and verify your phone again.");
+      } else if (result.state === "rejected" || result.state === "unconfirmed") {
+        setSaveError(`Couldn’t create your profile (${result.code}). Please try again.`);
       } else {
-        setSaveError("Save failed. Is local-dev API running on 127.0.0.1:8080?");
+        setSaveError("Couldn’t create your profile. Please try again.");
       }
     } catch {
-      setSaveError("Cannot reach the API. Start local-dev backend, then retry.");
+      setSaveError("Couldn’t reach the server. Check your connection and try again.");
     } finally {
       setSaving(false);
     }

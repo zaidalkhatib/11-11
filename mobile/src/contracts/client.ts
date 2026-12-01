@@ -147,13 +147,24 @@ export function createClient(
     questionnaire: () => request<Catalog>('/questionnaire'),
     events: () => request<Event[]>('/events'),
     profile: () => request<Profile>('/me/profile'),
-    saveProfile: (body: {
+    saveProfile: async (body: {
       displayName: string;
       dateOfBirth: string | null;
       expectedVersion: number | null;
       photoUrl?: string | null;
       phoneE164?: string | null;
-    }) => request<Profile>('/me/profile', 'PUT', body),
+    }) => {
+      try {
+        return await request<Profile>('/me/profile', 'PUT', body);
+      } catch (error) {
+        // Older API builds reject unknown phoneE164; retry without it.
+        if (error instanceof ApiError && error.status === 400 && body.phoneE164) {
+          const { phoneE164: _phone, ...rest } = body;
+          return request<Profile>('/me/profile', 'PUT', rest);
+        }
+        throw error;
+      }
+    },
     deleteAccount: () => request<{ state: 'ACCOUNT_DELETED' }>('/me/account', 'DELETE'),
     savePushToken: (body: { token: string; platform: string }) =>
       request<{ state: 'PUSH_TOKEN_SAVED' }>('/me/push-token', 'PUT', body),
