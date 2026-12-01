@@ -185,12 +185,12 @@ class MatchingTest {
         aligned.put("religion",answer("o01")); aligned.put("faithImportance",answer("o04"));
         aligned.put("sharedFaith",answer("o03"));
         aligned.put("ethnicity",answer("o01")); aligned.put("sharedBackground",answer("o03"));
-        aligned.put("politicalOutlook",answer("o02")); aligned.put("politicalFit",answer("o01"));
+        aligned.put("politicalOutlook",answer("o01")); aligned.put("politicalFit",answer("o01"));
         aligned.put("careerDrive",answer("o02")); aligned.put("financialStabilityImportance",answer("o04"));
         var mismatch=new HashMap<>(aligned);
         mismatch.put("religion",answer("o02"));
         mismatch.put("ethnicity",answer("o07"));
-        mismatch.put("politicalOutlook",answer("o05"));
+        mismatch.put("politicalOutlook",answer("o02"));
         mismatch.put("selfRating",answer("o03"));
         var left=person("a",aligned);
         var close=person("b",aligned);

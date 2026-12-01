@@ -3343,48 +3343,36 @@
       "options": [
         {
           "id": "o01",
-          "label": "Left-leaning",
+          "label": "Democrat",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o02",
-          "label": "Center-left",
+          "label": "Republican",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o03",
-          "label": "Centrist",
+          "label": "Independent",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o04",
-          "label": "Center-right",
+          "label": "Libertarian",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o05",
-          "label": "Right-leaning",
+          "label": "Other",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o06",
-          "label": "Independent or mixed",
-          "declined": false,
-          "exclusive": false
-        },
-        {
-          "id": "o07",
-          "label": "Not politically engaged",
-          "declined": false,
-          "exclusive": false
-        },
-        {
-          "id": "o08",
           "label": "Prefer not to say",
           "declined": true,
           "exclusive": true

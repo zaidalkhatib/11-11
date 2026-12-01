@@ -362,9 +362,11 @@ public final class MatchingEngine {
         return importance.equals("o01") ? closeness : 0.5 + 0.5*closeness;
     }
     private static Integer politicalOrdinal(String option) {
+        // Democrat ↔ Republican spectrum only; Independent/Libertarian/Other/prefer-not = no ordinal.
         return switch(option) {
-            case "o01" -> 1; case "o02" -> 2; case "o03" -> 3; case "o04" -> 4; case "o05" -> 5;
-            default -> null; // independent / not engaged / prefer not
+            case "o01" -> 1; // Democrat
+            case "o02" -> 5; // Republican
+            default -> null;
         };
     }
     private static Integer rating(String option) {
