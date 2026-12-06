@@ -96,9 +96,23 @@ export const personalityQuestions = [
   { key: "outingPreference", section: "Personality", title: "Would you rather go out dancing or have a daytime picnic?", options: ["Out dancing / nightlife", "A daytime picnic", "Happy with either"], helper: "A quick read on evening energy vs daytime ease." },
   { key: "socialSetting", section: "Personality", title: "What kind of setting brings you to life?", options: ["A quiet corner", "A small lively table", "A buzzing room", "A dance floor", "It depends on my mood"], helper: "Imagine a place where conversation feels easy." },
   { key: "changeComfort", section: "Personality", title: "How important to you is change?", options: ["I value a steady foundation", "Small changes keep life interesting", "I welcome a new direction", "I like a balance of both"], helper: "Comfort with new chapters — used for soft compatibility." },
-  { key: "individuality", section: "Personality", title: "How important is non-conformity — doing things your own way?", options: ["Very important", "Important when it matters", "I balance my wishes with others", "Shared traditions often guide me"], helper: "How much you want a partner who charts their own path." },
-  { key: "purpose", section: "Personality", title: "Humans are born with an innate purpose.", options: ["Something we discover", "Something we create", "The people we care for", "A spiritual calling", "I am still exploring"], helper: "Rate the idea by picking the closest belief — used for values fit." },
   { key: "values", section: "Personality", title: "What do you value most in a partner?", options: ["Kindness", "Honesty", "Curiosity", "Reliability", "Ambition", "Emotional openness", "Independence", "Generosity", "Family connection"], max: 3, helper: "Pick up to three." },
+
+  // Soft-fit Likert statements (1–7). Used for personality distance in matching.
+  { key: "likertPurpose", section: "Personality", title: "Humans are born with an innate purpose.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree? Closer answers help a first dinner feel familiar." },
+  { key: "likertEdgyHumor", section: "Personality", title: "I enjoy humor that pushes boundaries.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree? We match people with a similar sense of edge." },
+  { key: "likertFollowRules", section: "Personality", title: "I generally follow the rules.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree?" },
+  { key: "likertDesignerBrands", section: "Personality", title: "Wearing designer brands matters to me.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree?" },
+  { key: "likertHardTalks", section: "Personality", title: "I’m willing to have uncomfortable conversations with people I care about.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree?" },
+  { key: "likertAdventureRisk", section: "Personality", title: "Taking risks in pursuit of adventure is a fundamental part of who I am.", options: ["1", "2", "3", "4", "5", "6", "7"], scale: 7 as const, helper: "How much do you agree?" },
+
+  // Self-portrait scales (1–5). Used for soft personality fit.
+  { key: "traitImagination", section: "Personality", title: "has an active imagination", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel?" },
+  { key: "traitOutgoing", section: "Personality", title: "is outgoing and sociable", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel?" },
+  { key: "traitComposed", section: "Personality", title: "is relaxed and handles stress well", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel?" },
+  { key: "traitTrusting", section: "Personality", title: "is trusting", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel?" },
+  { key: "traitReserved", section: "Personality", title: "is reserved", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel?" },
+  { key: "traitCritical", section: "Personality", title: "tends to find fault with others", prompt: "I see myself as someone who…", options: ["1", "2", "3", "4", "5"], scale: 5 as const, helper: "How true does this feel? Honesty helps us introduce the right people." },
 
   { key: "religion", section: "Beliefs & values", title: "What do you believe?", options: ["Christian", "Muslim", "Jewish", "Hindu", "Buddhist", "Sikh", "Spiritual", "Agnostic", "Atheist", "Another belief", "Prefer not to say"], helper: "The belief or tradition that feels closest to you today." },
   { key: "faithImportance", section: "Beliefs & values", title: "How important is faith in your life?", options: ["Not important", "A small part", "Somewhat important", "Very important", "Central to my life", "Prefer not to say"], helper: "Think about the place faith has in your everyday choices." },
@@ -133,6 +147,9 @@ export const personalityQuestions = [
 ];
 
 export function questionHelper(question: typeof personalityQuestions[number]): string {
+  if ("scale" in question && question.scale) {
+    return `${question.helper} Tap 1 (strongly disagree) through ${question.scale} (strongly agree).`;
+  }
   const max = "max" in question ? question.max : 1;
   const min = "min" in question ? question.min : 1;
   const limit =

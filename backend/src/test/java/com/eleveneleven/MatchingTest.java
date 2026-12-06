@@ -187,11 +187,13 @@ class MatchingTest {
         aligned.put("ethnicity",answer("o01")); aligned.put("sharedBackground",answer("o03"));
         aligned.put("politicalOutlook",answer("o01")); aligned.put("politicalFit",answer("o01"));
         aligned.put("careerDrive",answer("o02")); aligned.put("financialStabilityImportance",answer("o04"));
+        aligned.put("likertPurpose",answer("o05")); aligned.put("traitOutgoing",answer("o04"));
         var mismatch=new HashMap<>(aligned);
         mismatch.put("religion",answer("o02"));
         mismatch.put("ethnicity",answer("o07"));
         mismatch.put("politicalOutlook",answer("o02"));
         mismatch.put("selfRating",answer("o03"));
+        mismatch.put("likertPurpose",answer("o01")); mismatch.put("traitOutgoing",answer("o01"));
         var left=person("a",aligned);
         var close=person("b",aligned);
         var far=person("c",mismatch);
@@ -201,6 +203,8 @@ class MatchingTest {
         assertThat(better.compatibility()).isNotNull();
         assertThat(worse.compatibility()).isNotNull();
         assertThat(better.compatibility()).isGreaterThan(worse.compatibility());
+        assertThat(better.evidence().stream().anyMatch(e->e.rule().equals("likertPurpose") && e.aToB()!=null && e.aToB()==1.0)).isTrue();
+        assertThat(worse.evidence().stream().anyMatch(e->e.rule().equals("likertPurpose") && e.aToB()!=null && e.aToB()<1.0)).isTrue();
     }
     Candidate personWithFacts(String id, Map<String,Answer> answers, Map<String,String> facts) {
         var fixture=new HashMap<>(answers);

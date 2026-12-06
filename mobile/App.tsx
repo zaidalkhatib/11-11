@@ -659,7 +659,13 @@ function Questionnaire({
   const trait = index === PHOTO_STEP || index < TRAIT_OFFSET ? undefined : personalityQuestions[index - TRAIT_OFFSET];
   const q = index === PHOTO_STEP
     ? { label: "YOUR PHOTO", title: "Add a photo of you.", helper: "A clear photo helps your introduction feel real. It stays in this preview only." }
-    : trait ? { label: trait.section.toUpperCase(), title: trait.title, helper: questionHelper(trait) } : questions[index];
+    : trait
+      ? {
+          label: ("prompt" in trait && trait.prompt ? trait.prompt : trait.section).toUpperCase(),
+          title: trait.title,
+          helper: questionHelper(trait),
+        }
+      : questions[index];
   const valid = isStepValid(index, answers);
   const codeReady = code.trim().length === 6;
   const phoneWarning = index === 0 && phoneAttempted ? usPhoneWarning(answers.phone ?? "") : null;
@@ -713,6 +719,43 @@ function Questionnaire({
 }
 type TraitQuestion = (typeof personalityQuestions)[number];
 function TraitChoices({ question, values, onChange }: { question: TraitQuestion; values: string[]; onChange: (values: string[]) => void }) {
+  if ("scale" in question && question.scale) {
+    const selected = values[0];
+    return (
+      <View style={{ gap: 14, marginTop: 8 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 6 }}>
+          {question.options.map((option) => {
+            const on = selected === option;
+            return (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityLabel={`${option} of ${question.scale}`}
+                accessibilityState={{ checked: on }}
+                onPress={() => onChange([option])}
+                style={{
+                  flex: 1,
+                  minHeight: 48,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 1,
+                  borderColor: on ? color.accent : color.line,
+                  borderRadius: 14,
+                  backgroundColor: on ? color.surfaceRaised : "transparent",
+                }}
+              >
+                <Text style={{ fontFamily: serif, fontSize: 18, color: on ? color.accent : color.ink }}>{option}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Text style={{ fontFamily: serif, fontSize: 13, color: color.muted }}>Strongly disagree</Text>
+          <Text style={{ fontFamily: serif, fontSize: 13, color: color.muted }}>Strongly agree</Text>
+        </View>
+      </View>
+    );
+  }
   const maximum = "max" in question ? question.max : 1;
   return <View style={s.chips}>{question.options.map(option => {
     const selected = values.includes(option);

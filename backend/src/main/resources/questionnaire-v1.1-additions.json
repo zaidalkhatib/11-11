@@ -1,6 +1,6 @@
 {
   "version": "onboarding-v1",
-  "revision": "onboarding-v1.8",
+  "revision": "onboarding-v1.9",
   "questions": [
     {
       "id": "goodNewsSupport",
@@ -755,7 +755,7 @@
       "options": [
         {
           "id": "o01",
-          "label": "Yes, I\u2019m open to that",
+          "label": "Yes, I’m open to that",
           "declined": false,
           "exclusive": false
         },
@@ -767,13 +767,13 @@
         },
         {
           "id": "o03",
-          "label": "I\u2019d prefer a partner without children",
+          "label": "I’d prefer a partner without children",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o04",
-          "label": "I\u2019m not sure yet",
+          "label": "I’m not sure yet",
           "declined": false,
           "exclusive": false
         }
@@ -1170,19 +1170,19 @@
         },
         {
           "id": "o02",
-          "label": "Yes \u2014 they live with me",
+          "label": "Yes — they live with me",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o03",
-          "label": "Yes \u2014 part of the time",
+          "label": "Yes — part of the time",
           "declined": false,
           "exclusive": false
         },
         {
           "id": "o04",
-          "label": "Yes \u2014 they don\u2019t live with me",
+          "label": "Yes — they don’t live with me",
           "declined": false,
           "exclusive": false
         },
@@ -1271,12 +1271,42 @@
       "maximum": 1,
       "optional": true,
       "options": [
-        { "id": "o01", "label": "Native (from here)", "declined": false, "exclusive": false },
-        { "id": "o02", "label": "Local (lived here 7+ years)", "declined": false, "exclusive": false },
-        { "id": "o03", "label": "Resident (lived here 0.5–7 years)", "declined": false, "exclusive": false },
-        { "id": "o04", "label": "Newcomer (lived here under 6 months)", "declined": false, "exclusive": false },
-        { "id": "o05", "label": "Temporary resident (intern, study abroad)", "declined": false, "exclusive": false },
-        { "id": "o06", "label": "Traveler", "declined": false, "exclusive": false }
+        {
+          "id": "o01",
+          "label": "Native (from here)",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "Local (lived here 7+ years)",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "Resident (lived here 0.5–7 years)",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "Newcomer (lived here under 6 months)",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "Temporary resident (intern, study abroad)",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "Traveler",
+          "declined": false,
+          "exclusive": false
+        }
       ]
     },
     {
@@ -1290,9 +1320,612 @@
       "maximum": 1,
       "optional": true,
       "options": [
-        { "id": "o01", "label": "Out dancing / nightlife", "declined": false, "exclusive": false },
-        { "id": "o02", "label": "A daytime picnic", "declined": false, "exclusive": false },
-        { "id": "o03", "label": "Happy with either", "declined": false, "exclusive": false }
+        {
+          "id": "o01",
+          "label": "Out dancing / nightlife",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "A daytime picnic",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "Happy with either",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertPurpose",
+      "version": 1,
+      "title": "Humans are born with an innate purpose.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertEdgyHumor",
+      "version": 1,
+      "title": "I enjoy humor that pushes boundaries.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertFollowRules",
+      "version": 1,
+      "title": "I generally follow the rules.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertDesignerBrands",
+      "version": 1,
+      "title": "Wearing designer brands matters to me.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertHardTalks",
+      "version": 1,
+      "title": "I’m willing to have uncomfortable conversations with people I care about.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "likertAdventureRisk",
+      "version": 1,
+      "title": "Taking risks in pursuit of adventure is a fundamental part of who I am.",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o06",
+          "label": "6",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o07",
+          "label": "7",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitImagination",
+      "version": 1,
+      "title": "I see myself as someone who has an active imagination",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitOutgoing",
+      "version": 1,
+      "title": "I see myself as someone who is outgoing and sociable",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitComposed",
+      "version": 1,
+      "title": "I see myself as someone who is relaxed and handles stress well",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitTrusting",
+      "version": 1,
+      "title": "I see myself as someone who is trusting",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitReserved",
+      "version": 1,
+      "title": "I see myself as someone who is reserved",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
+      ]
+    },
+    {
+      "id": "traitCritical",
+      "version": 1,
+      "title": "I see myself as someone who tends to find fault with others",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        {
+          "id": "o01",
+          "label": "1",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o02",
+          "label": "2",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o03",
+          "label": "3",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o04",
+          "label": "4",
+          "declined": false,
+          "exclusive": false
+        },
+        {
+          "id": "o05",
+          "label": "5",
+          "declined": false,
+          "exclusive": false
+        }
       ]
     }
   ]

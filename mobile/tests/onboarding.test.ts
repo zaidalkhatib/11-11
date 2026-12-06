@@ -149,12 +149,17 @@ test("algo keep-list has unique keys and locked belief/looks questions", () => {
   assert.equal(PHOTO_STEP, TRAIT_OFFSET + personalityQuestions.length);
   assert.equal(QUESTION_COUNT, PHOTO_STEP + 1);
   assert.equal(new Set(personalityQuestions.map(q => q.key)).size, personalityQuestions.length);
-  for (const key of ["selfRating", "looksImportance", "partnerAgeRange", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren", "locality", "outingPreference", "groupRole"]) {
+  for (const key of ["selfRating", "looksImportance", "partnerAgeRange", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren", "locality", "outingPreference", "groupRole", "likertPurpose", "likertEdgyHumor", "traitImagination", "traitOutgoing", "traitReserved"]) {
     assert.ok(personalityQuestions.some(q => q.key === key), key);
   }
-  for (const key of ["height", "bodyBuild", "partnerEnergy", "partnerPriorities", "chemistry", "goodNewsSupport", "age", "languages", "weekend", "dietary"]) {
+  for (const key of ["height", "bodyBuild", "partnerEnergy", "partnerPriorities", "chemistry", "goodNewsSupport", "age", "languages", "weekend", "dietary", "purpose", "individuality"]) {
     assert.ok(!personalityQuestions.some(q => q.key === key), key);
   }
+  const likert = personalityQuestions.find(q => q.key === "likertPurpose");
+  assert.equal("scale" in (likert ?? {}) && (likert as { scale?: number }).scale, 7);
+  const trait = personalityQuestions.find(q => q.key === "traitImagination");
+  assert.equal("scale" in (trait ?? {}) && (trait as { scale?: number }).scale, 5);
+  assert.equal("prompt" in (trait ?? {}) && (trait as { prompt?: string }).prompt, "I see myself as someone who…");
   const gender = personalityQuestions.find(q => q.key === "gender");
   assert.ok(gender?.options.includes("Male"));
   assert.ok(gender?.options.includes("Female"));

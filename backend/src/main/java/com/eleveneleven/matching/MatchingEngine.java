@@ -114,11 +114,31 @@ public final class MatchingEngine {
         }
         if(policy.domainWeights().containsKey("values_personality")) {
             var multi = Set.of("values","humor");
+            // Likert / self-portrait scales — closeness on option ordinals (o01…oN).
+            var ordinalMax = Map.ofEntries(
+                    Map.entry("likertPurpose", 7),
+                    Map.entry("likertEdgyHumor", 7),
+                    Map.entry("likertFollowRules", 7),
+                    Map.entry("likertDesignerBrands", 7),
+                    Map.entry("likertHardTalks", 7),
+                    Map.entry("likertAdventureRisk", 7),
+                    Map.entry("traitImagination", 5),
+                    Map.entry("traitOutgoing", 5),
+                    Map.entry("traitComposed", 5),
+                    Map.entry("traitTrusting", 5),
+                    Map.entry("traitReserved", 5),
+                    Map.entry("traitCritical", 5));
             var personalityKeys = policy.version().equals("reciprocal-v2")
-                    ? List.of("pace","communication","humor","planning","independence","groupRole","changeComfort","individuality","purpose","locality","outingPreference","socialSetting","values")
+                    ? List.of("pace","communication","humor","planning","independence","groupRole","changeComfort","locality","outingPreference","socialSetting","values",
+                    "likertPurpose","likertEdgyHumor","likertFollowRules","likertDesignerBrands","likertHardTalks","likertAdventureRisk",
+                    "traitImagination","traitOutgoing","traitComposed","traitTrusting","traitReserved","traitCritical")
                     : List.of("values","pace","communication","humor","planning");
             for(String key:personalityKeys) {
-                Double score = multi.contains(key) ? jaccard(a,b,key) : singleAgreement(a,b,key);
+                Double score = multi.contains(key)
+                        ? jaccard(a,b,key)
+                        : ordinalMax.containsKey(key)
+                            ? ordinalCloseness(a,b,key,ordinalMax.get(key))
+                            : singleAgreement(a,b,key);
                 evidence.add(new Evidence(key,"values_personality",score,score));
             }
         }
