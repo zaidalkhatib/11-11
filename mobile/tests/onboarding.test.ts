@@ -149,7 +149,7 @@ test("algo keep-list has unique keys and locked belief/looks questions", () => {
   assert.equal(PHOTO_STEP, TRAIT_OFFSET + personalityQuestions.length);
   assert.equal(QUESTION_COUNT, PHOTO_STEP + 1);
   assert.equal(new Set(personalityQuestions.map(q => q.key)).size, personalityQuestions.length);
-  for (const key of ["selfRating", "looksImportance", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren", "locality", "outingPreference", "groupRole"]) {
+  for (const key of ["selfRating", "looksImportance", "partnerAgeRange", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren", "locality", "outingPreference", "groupRole"]) {
     assert.ok(personalityQuestions.some(q => q.key === key), key);
   }
   for (const key of ["height", "bodyBuild", "partnerEnergy", "partnerPriorities", "chemistry", "goodNewsSupport", "age", "languages", "weekend", "dietary"]) {

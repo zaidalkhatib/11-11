@@ -117,6 +117,7 @@ export const personalityQuestions = [
 
   { key: "selfRating", section: "Attraction", title: "How would you rate your own looks?", options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "I’d rather not rate myself"], helper: "Be honest — for now this is self-reported." },
   { key: "looksImportance", section: "Attraction", title: "How much do looks matter to you in a partner?", options: ["Personality comes first", "A little", "Personality and looks equally", "Physical attraction matters a lot", "An initial spark is essential"], helper: "If this is high, pairing prefers someone at your rating or higher." },
+  { key: "partnerAgeRange", section: "Attraction", title: "What partner ages are you open to?", options: ["Within 2 years of me", "Within 5 years of me", "Within 10 years of me", "Younger than me", "Older than me", "A wide range is fine"], max: 2, helper: "Used with your date of birth so we only introduce people in the ages you’re open to." },
 
   { key: "relationship", section: "Love & connection", title: "What are you looking for?", options: ["A life partner", "A serious relationship", "Dating with intention", "Something casual", "Exploring what feels right"], helper: "Your intention right now, not a promise about the future." },
   { key: "relationshipStructure", section: "Love & connection", title: "What kind of relationship fits you?", helper: "Think about the agreement you would want to build with a partner.", options: ["Monogamous", "Ethically non-monogamous", "Open to discussing it", "Still exploring", "Prefer not to say"] },

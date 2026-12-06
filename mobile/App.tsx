@@ -208,7 +208,7 @@ const questions = [
   { label: "A FIRST HELLO", title: "What should we call you?", helper: "A first name or nickname is perfect." },
   { label: "YOUR CITY", title: "Where are you based?", helper: "The place you call home right now." },
   { label: "CONFIRMATION", title: "Enter the code we sent.", helper: "Use the 6-digit code from your text. Test numbers use the code you set in Firebase." },
-  { label: "DATE OF BIRTH", title: "Please enter your date of birth.", helper: "11:11 is a blind dating experience — we match on personality, not public profiles. Your date of birth confirms you’re 18 or older and stays private." },
+  { label: "DATE OF BIRTH", title: "Please enter your date of birth.", helper: "We use your age when matching — including whether you’re open to someone younger or older. You must be 18 or older to join 11:11." },
   { label: "YOUR SOCIAL RHYTHM", title: "How extroverted are you?", helper: "Think about your natural rhythm before you feel completely at ease." },
   { label: "THE GOOD CONVERSATIONS", title: "What makes you lose track of time?", helper: "The topics you could happily talk about for hours. Pick two or three." },
 ];
