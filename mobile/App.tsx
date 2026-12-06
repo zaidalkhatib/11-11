@@ -45,6 +45,9 @@ import {
   isStepValid,
   usPhoneWarning,
   formatUsPhoneInput,
+  formatDobDisplay,
+  isoFromParts,
+  isAdultDob,
   PHOTO_STEP,
   TRAIT_OFFSET,
   cityOptions,
@@ -205,7 +208,8 @@ const questions = [
   { label: "A FIRST HELLO", title: "What should we call you?", helper: "A first name or nickname is perfect." },
   { label: "YOUR CITY", title: "Where are you based?", helper: "The place you call home right now." },
   { label: "CONFIRMATION", title: "Enter the code we sent.", helper: "Use the 6-digit code from your text. Test numbers use the code you set in Firebase." },
-  { label: "YOUR SOCIAL RHYTHM", title: "Around someone new, you tend to…", helper: "Think about your natural rhythm before you feel completely at ease." },
+  { label: "DATE OF BIRTH", title: "Please enter your date of birth.", helper: "We ask about age to group you with others in your age range. You must be 18 or older to join 11:11." },
+  { label: "YOUR SOCIAL RHYTHM", title: "How extroverted are you?", helper: "Think about your natural rhythm before you feel completely at ease." },
   { label: "THE GOOD CONVERSATIONS", title: "What makes you lose track of time?", helper: "The topics you could happily talk about for hours. Pick two or three." },
 ];
 const energyLabels = [
@@ -215,6 +219,90 @@ const energyLabels = [
   "Mostly extroverted",
   "Extrovert",
 ];
+const DOB_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+function DobPicker({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (iso: string) => void;
+}) {
+  const now = new Date();
+  const maxYear = now.getFullYear() - 18;
+  const minYear = now.getFullYear() - 80;
+  const parsed = value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split("-").map(Number) : null;
+  const year = parsed?.[0] ?? 2000;
+  const month = parsed?.[1] ?? 1;
+  const day = parsed?.[2] ?? 1;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const commit = (y: number, m: number, d: number) => {
+    const dim = new Date(y, m, 0).getDate();
+    const iso = isoFromParts(y, m, Math.min(d, dim));
+    if (iso) onChange(iso);
+  };
+  const wheel = (items: { key: string; label: string; selected: boolean; onPress: () => void }[]) => (
+    <View style={{ flex: 1, height: 200, borderWidth: 1, borderColor: color.line, borderRadius: 16, overflow: "hidden" }}>
+      <ScrollView nestedScrollEnabled showsVerticalScrollIndicator>
+        {items.map((item) => (
+          <Pressable
+            key={item.key}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: item.selected }}
+            onPress={item.onPress}
+            style={{
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: item.selected ? color.surfaceRaised : "transparent",
+            }}
+          >
+            <Text style={{ fontFamily: serif, fontSize: 15, color: item.selected ? color.accent : color.ink }}>
+              {item.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      <Text style={{ fontFamily: serif, fontSize: 18, color: color.ink, textAlign: "center" }}>
+        {formatDobDisplay(value) || "Choose a date"}
+      </Text>
+      {value && !isAdultDob(value) ? (
+        <Text style={{ fontFamily: serif, fontSize: 14, color: color.accent, textAlign: "center" }}>
+          You must be 18 or older to join 11:11.
+        </Text>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {wheel(DOB_MONTHS.map((label, i) => ({
+          key: label,
+          label,
+          selected: month === i + 1,
+          onPress: () => commit(year, i + 1, day),
+        })))}
+        {wheel(Array.from({ length: daysInMonth }, (_, i) => ({
+          key: `d${i + 1}`,
+          label: String(i + 1),
+          selected: day === i + 1,
+          onPress: () => commit(year, month, i + 1),
+        })))}
+        {wheel(Array.from({ length: maxYear - minYear + 1 }, (_, i) => {
+          const y = maxYear - i;
+          return {
+            key: `y${y}`,
+            label: String(y),
+            selected: year === y,
+            onPress: () => commit(y, month, day),
+          };
+        }))}
+      </View>
+    </View>
+  );
+}
 
 function useGentleMotion() {
   const [reduce, setReduce] = useState<boolean | null>(null);
@@ -606,8 +694,9 @@ function Questionnaire({
       {index===1&&<TextInput accessibilityLabel="First name or nickname" value={answers.name} onChangeText={name=>patch({name})} placeholder="Your first name" placeholderTextColor={color.muted} autoComplete="given-name" textContentType="givenName" style={s.nameInput} maxLength={30}/>}
       {index===2&&cityOptions.map(city=><Choice key={city} label={city} role="radio" selected={answers.city===city} onPress={()=>patch({city})}/>)}
       {index===3&&<><TextInput accessibilityLabel="Confirmation code" value={code} onChangeText={value=>onCodeChange(value.replace(/\D/g,""))} placeholder="123456" placeholderTextColor={color.muted} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" style={[s.nameInput,{letterSpacing:8}]} maxLength={6}/>{authError ? <Text style={[s.inputNote, { color: color.accent }]}>{authError}</Text> : null}</>}
-      {index===4&&energyLabels.map((v,i)=><Choice key={v} label={v} role="radio" selected={answers.energy===i+1} onPress={()=>patch({energy:i+1})}/>)}
-      {index===5&&conversations.map(v=><Choice key={v} label={v} selected={answers.conversations.includes(v)} onPress={()=>patch({conversations:toggleChoice(answers.conversations,v,3)})}/>)}
+      {index===4&&<DobPicker value={answers.dateOfBirth} onChange={(dateOfBirth)=>patch({dateOfBirth})}/>}
+      {index===5&&energyLabels.map((v,i)=><Choice key={v} label={v} role="radio" selected={answers.energy===i+1} onPress={()=>patch({energy:i+1})}/>)}
+      {index===6&&conversations.map(v=><Choice key={v} label={v} selected={answers.conversations.includes(v)} onPress={()=>patch({conversations:toggleChoice(answers.conversations,v,3)})}/>)}
       {index===PHOTO_STEP&&<View style={s.photoStep}>
         <Pressable accessibilityRole="button" accessibilityLabel={answers.photoUri ? "Change your photo" : "Add your photo"} disabled={picking} onPress={choosePhoto} style={[s.profilePhoto, answers.photoUri ? s.profilePhotoFilled : null]}>
           {answers.photoUri ? <Image source={{ uri: answers.photoUri }} style={s.profileImage} /> : <Text style={s.photoPlaceholder}>＋</Text>}
@@ -625,8 +714,6 @@ function Questionnaire({
 type TraitQuestion = (typeof personalityQuestions)[number];
 function TraitChoices({ question, values, onChange }: { question: TraitQuestion; values: string[]; onChange: (values: string[]) => void }) {
   const maximum = "max" in question ? question.max : 1;
-  if (question.key === "height" || question.key === "age") return <View style={{height:242,borderWidth:1,borderColor:color.line,borderRadius:20,overflow:"hidden"}}><ScrollView nestedScrollEnabled showsVerticalScrollIndicator contentOffset={{x:0,y:Math.max(0,question.options.indexOf(values[0])-2)*48}}>{question.options.map(option=><Pressable key={option} accessibilityRole="radio" accessibilityState={{checked:values.includes(option)}} onPress={()=>onChange([option])} style={{height:48,alignItems:"center",justifyContent:"center",backgroundColor:values.includes(option)?color.surfaceRaised:"transparent"}}><Text style={{fontFamily:serif,fontSize: 15,color:values.includes(option)?color.accent:color.ink}}>{option}</Text></Pressable>)}</ScrollView></View>;
-
   return <View style={s.chips}>{question.options.map(option => {
     const selected = values.includes(option);
     const disabled = !selected && values.length >= maximum && maximum > 1;
@@ -639,8 +726,9 @@ function answerRows(answers: Answers) {
     { section: "The basics", label: "Phone · not verified", value: answers.phone ? "••• " + answers.phone.slice(-4) : "Not provided", index: 0 },
     { section: "The basics", label: "Name", value: answers.name, index: 1 },
     { section: "The basics", label: "City", value: answers.city || "Not answered yet", index: 2 },
-    { section: "Personality", label: "Social energy", value: energyLabels[(answers.energy ?? 3) - 1], index: 4 },
-    { section: "Personality", label: "Conversation", value: answers.conversations.join(" · "), index: 5 },
+    { section: "The basics", label: "Date of birth", value: formatDobDisplay(answers.dateOfBirth) || "Not answered yet", index: 4 },
+    { section: "Personality", label: "Social energy", value: energyLabels[(answers.energy ?? 3) - 1], index: 5 },
+    { section: "Personality", label: "Conversation", value: answers.conversations.join(" · "), index: 6 },
     ...personalityQuestions.map((q, i) => ({ section: q.section, label: q.title, value: (answers.traits?.[q.key] ?? []).join(" · ") || "Not answered yet", index: i + TRAIT_OFFSET })),
     { section: "Love & connection", label: "Photo", value: answers.photoUri ? "Added" : "Required", index: PHOTO_STEP },
   ];
@@ -748,8 +836,9 @@ function ProfileEditor({ answers, patch }: { answers: Answers; patch: (patch: Pa
                   {editing === 0 && <TextInput accessibilityLabel="Phone number preview" value={draft.phone??""} onChangeText={phone=>setDraft({...draft,phone: formatUsPhoneInput(phone)})} keyboardType="phone-pad" style={s.nameInput} maxLength={16}/>}
                   {editing === 1 && <TextInput accessibilityLabel="First name" value={draft.name} onChangeText={name => setDraft({ ...draft, name })} style={s.nameInput} maxLength={30} />}
                   {editing === 2 && cityOptions.map(city => <Choice key={city} label={city} role="radio" selected={draft.city === city} onPress={() => setDraft({ ...draft, city })} />)}
-                  {editing === 4 && energyLabels.map((v, i) => <Choice key={v} label={v} role="radio" selected={draft.energy === i + 1} onPress={() => setDraft({ ...draft, energy: i + 1 })} />)}
-                  {editing === 5 && <><Text style={s.helper}>The topics you could happily talk about for hours. Pick two or three.</Text>{conversations.map(v => <Choice key={v} label={v} selected={draft.conversations.includes(v)} onPress={() => setDraft({ ...draft, conversations: toggleChoice(draft.conversations, v, 3) })} />)}</>}
+                  {editing === 4 && <DobPicker value={draft.dateOfBirth} onChange={(dateOfBirth) => setDraft({ ...draft, dateOfBirth })} />}
+                  {editing === 5 && energyLabels.map((v, i) => <Choice key={v} label={v} role="radio" selected={draft.energy === i + 1} onPress={() => setDraft({ ...draft, energy: i + 1 })} />)}
+                  {editing === 6 && <><Text style={s.helper}>The topics you could happily talk about for hours. Pick two or three.</Text>{conversations.map(v => <Choice key={v} label={v} selected={draft.conversations.includes(v)} onPress={() => setDraft({ ...draft, conversations: toggleChoice(draft.conversations, v, 3) })} />)}</>}
                   {editing === PHOTO_STEP && <View style={s.photoStep}>
                     <Pressable accessibilityRole="button" accessibilityLabel="Choose your photo" disabled={picking} onPress={editPhoto} style={[s.profilePhoto, draft.photoUri ? s.profilePhotoFilled : null]}>
                       {draft.photoUri ? <Image source={{ uri: draft.photoUri }} style={s.profileImage} /> : <Text style={s.photoPlaceholder}>＋</Text>}

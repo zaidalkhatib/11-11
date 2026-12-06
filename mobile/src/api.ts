@@ -18,13 +18,13 @@ import {
 } from "./contracts/preview-adapter";
 import { clearAuthSession, deleteFirebaseAccount, getAuthIdToken, refreshAuthIdToken, signOutSession } from "./auth";
 import { isFirebaseConfigured } from "./firebase";
-import { isValidUsPhone, type Answers } from "./onboarding";
-import { hydrateAnswersFromServer, provisionalDobFromAge } from "./answers-hydrate.ts";
+import { isAdultDob, isValidUsPhone, type Answers } from "./onboarding";
+import { hydrateAnswersFromServer } from "./answers-hydrate.ts";
 import { Platform } from "react-native";
 
 export type { Event, Client, Invitation };
 export { failure, prepareAnswers, prepareProfile, savePreparedAnswers, saveProfile, selectScheduledEvent, runLocalDevMatcher };
-export { hydrateAnswersFromServer, provisionalDobFromAge };
+export { hydrateAnswersFromServer };
 
 const DEFAULT_BASE = "http://127.0.0.1:8080";
 
@@ -129,7 +129,7 @@ export async function createProfileAndAnswers(answers: Answers) {
     isFirebaseConfigured() ? undefined : `mobile-${answers.phone.replace(/\D/g, "").slice(-10) || "anon"}`,
   );
   const catalog = await api.questionnaire();
-  const dob = provisionalDobFromAge(answers.traits.age?.[0]);
+  const dob = isAdultDob(answers.dateOfBirth) ? answers.dateOfBirth : null;
   if (!dob) return { state: "blocked" as const, code: "AGE_REQUIRED" };
   let expectedVersion: number | null = null;
   try {

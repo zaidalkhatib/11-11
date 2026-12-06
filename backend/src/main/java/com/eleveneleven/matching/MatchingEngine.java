@@ -113,11 +113,13 @@ public final class MatchingEngine {
             evidence.add(new Evidence("politicalFit->outlook","beliefs_background",politicsFit(a,b),politicsFit(b,a)));
         }
         if(policy.domainWeights().containsKey("values_personality")) {
+            var multi = Set.of("values","humor");
             var personalityKeys = policy.version().equals("reciprocal-v2")
-                    ? List.of("pace","communication","humor","planning","independence")
+                    ? List.of("pace","communication","humor","planning","independence","groupRole","changeComfort","individuality","purpose","locality","outingPreference","socialSetting","values")
                     : List.of("values","pace","communication","humor","planning");
             for(String key:personalityKeys) {
-                evidence.add(new Evidence(key,"values_personality",jaccard(a,b,key),jaccard(a,b,key)));
+                Double score = multi.contains(key) ? jaccard(a,b,key) : singleAgreement(a,b,key);
+                evidence.add(new Evidence(key,"values_personality",score,score));
             }
         }
         if(policy.domainWeights().containsKey("dinner_logistics")) {

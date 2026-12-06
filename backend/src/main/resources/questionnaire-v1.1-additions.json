@@ -1,6 +1,6 @@
 {
   "version": "onboarding-v1",
-  "revision": "onboarding-v1.7",
+  "revision": "onboarding-v1.8",
   "questions": [
     {
       "id": "goodNewsSupport",
@@ -1258,6 +1258,41 @@
           "declined": false,
           "exclusive": true
         }
+      ]
+    },
+    {
+      "id": "locality",
+      "version": 1,
+      "title": "How local are you to your area?",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        { "id": "o01", "label": "Native (from here)", "declined": false, "exclusive": false },
+        { "id": "o02", "label": "Local (lived here 7+ years)", "declined": false, "exclusive": false },
+        { "id": "o03", "label": "Resident (lived here 0.5–7 years)", "declined": false, "exclusive": false },
+        { "id": "o04", "label": "Newcomer (lived here under 6 months)", "declined": false, "exclusive": false },
+        { "id": "o05", "label": "Temporary resident (intern, study abroad)", "declined": false, "exclusive": false },
+        { "id": "o06", "label": "Traveler", "declined": false, "exclusive": false }
+      ]
+    },
+    {
+      "id": "outingPreference",
+      "version": 1,
+      "title": "Would you rather go out dancing or have a daytime picnic?",
+      "kind": "PREFERENCE",
+      "target": null,
+      "sensitive": false,
+      "scoring": "INACTIVE",
+      "maximum": 1,
+      "optional": true,
+      "options": [
+        { "id": "o01", "label": "Out dancing / nightlife", "declined": false, "exclusive": false },
+        { "id": "o02", "label": "A daytime picnic", "declined": false, "exclusive": false },
+        { "id": "o03", "label": "Happy with either", "declined": false, "exclusive": false }
       ]
     }
   ]

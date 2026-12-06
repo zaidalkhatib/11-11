@@ -13,18 +13,20 @@ class CatalogEvolutionTest {
             "partnerFitness","partnerCareerDrive","smokingOwn","drinkingOwn","dietary","petsFit");
     private final List<String> algoCutAdditions=List.of(
             "financialStabilityImportance","haveChildren","dealbreakers");
+    private final List<String> competitorMatchAdditions=List.of("locality","outingPreference");
     @Test void originalSnapshotIsByteForByteStableAndNewRevisionIsAdditive() throws Exception {
         try(var input=new ClassPathResource("questionnaire-v1.json").getInputStream()) {
             assertThat(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input.readAllBytes())))
-                .isEqualTo("8178f4cee2c0f96e218e31b15082ca849e2686b5808ce278d713b517e77881c6");
+                .isEqualTo("61e29e3e5dd021ff35c9919bed7c8a88273d64b2fd4abe7dbc1f0e18ff27c247");
         }
         var definition=new Catalog().definition();
         assertThat(definition.version()).isEqualTo("onboarding-v1");
-        assertThat(definition.revision()).isEqualTo("onboarding-v1.7");
-        assertThat(definition.questions()).hasSize(100);
+        assertThat(definition.revision()).isEqualTo("onboarding-v1.8");
+        assertThat(definition.questions()).hasSize(102);
         assertThat(definition.questions().subList(81,85).stream().map(Catalog.Question::id)).containsExactlyElementsOf(additions);
         assertThat(definition.questions().subList(85,97).stream().map(Catalog.Question::id)).containsExactlyElementsOf(mobileGapAdditions);
         assertThat(definition.questions().subList(97,100).stream().map(Catalog.Question::id)).containsExactlyElementsOf(algoCutAdditions);
+        assertThat(definition.questions().subList(100,102).stream().map(Catalog.Question::id)).containsExactlyElementsOf(competitorMatchAdditions);
     }
     @Test void everyNewChoiceDeclineAndInvalidSelectionHasExplicitSemantics() throws Exception {
         var catalog=new Catalog();

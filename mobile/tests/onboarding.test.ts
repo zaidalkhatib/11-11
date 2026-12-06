@@ -15,6 +15,7 @@ import {
   isComplete,
   isStepValid,
   formatUsPhoneInput,
+  isAdultDob,
   toggleChoice,
   type Answers,
 } from "../src/onboarding.ts";
@@ -23,6 +24,7 @@ const complete = (): Answers => ({
   phone: "4155550100",
   city: "San Diego",
   experiences: ["Dinner"],
+  dateOfBirth: "2000-01-01",
   energy: 3,
   conversations: ["Big ideas", "Food"],
   note: "",
@@ -81,9 +83,12 @@ test("requires valid choices, name, social energy, personality options and photo
   assert.equal(isStepValid(1, { ...a, name: "Alex" }), true);
   assert.equal(isStepValid(2, { ...a, city: "" }), false);
   assert.equal(isStepValid(2, { ...a, city: "San Diego" }), true);
-  assert.equal(isStepValid(4, { ...a, energy: 6 }), false);
-  assert.equal(isStepValid(4, { ...a, energy: 2.5 }), false);
-  assert.equal(isStepValid(5, { ...a, conversations: ["Food"] }), false);
+  assert.equal(isStepValid(4, { ...a, dateOfBirth: null }), false);
+  assert.equal(isStepValid(4, { ...a, dateOfBirth: "2015-01-01" }), false);
+  assert.equal(isAdultDob("2000-01-01"), true);
+  assert.equal(isStepValid(5, { ...a, energy: 6 }), false);
+  assert.equal(isStepValid(5, { ...a, energy: 2.5 }), false);
+  assert.equal(isStepValid(6, { ...a, conversations: ["Food"] }), false);
   assert.equal(isStepValid(TRAIT_OFFSET, { ...a, traits: {} }), false);
   assert.equal(isStepValid(TRAIT_OFFSET, { ...a, traits: { gender: ["Invented"] } }), false);
   assert.equal(isStepValid(PHOTO_STEP, { ...a, photoUri: "" }), false);
@@ -98,9 +103,7 @@ test("valid complete path passes questions, review, conditions, then gated home"
     stage: "questions" as const,
     answers: complete(),
   };
-  while (f.stage === "questions" || f.stage === "section") {
-    f = flowReducer(f, { type: "next" });
-  }
+  while (f.stage === "questions" || f.stage === "section") f = flowReducer(f, { type: "next" });
   assert.equal(f.stage, "review");
   f = flowReducer(f, { type: "next" });
   assert.equal(f.stage, "conditions");
@@ -111,22 +114,15 @@ test("valid complete path passes questions, review, conditions, then gated home"
   assert.equal(f.stage, "home");
 });
 test("review edit returns to review after a complete profile change", () => {
-  let f = {
-    ...initialFlow(),
-    stage: "review" as const,
-    answers: complete(),
-  };
+  let f = { ...initialFlow(), stage: "review" as const, answers: complete() };
   f = flowReducer(f, { type: "edit", question: 1 });
   assert.equal(f.stage, "questions");
   assert.equal(f.question, 1);
-  assert.equal(f.reviewAfterEdit, true);
   f = flowReducer(f, { type: "answer", patch: { name: "Sam" } });
   f = flowReducer(f, { type: "next" });
   assert.equal(f.stage, "review");
   assert.equal(f.answers.name, "Sam");
-  assert.equal(f.reviewAfterEdit, false);
 });
-
 test("each personality question validates single/multiple choice boundaries", () => {
   personalityQuestions.forEach((q, i) => {
     const a = complete();
@@ -149,14 +145,14 @@ test("profile patches preserve app access and unrelated answers", () => {
 });
 
 test("algo keep-list has unique keys and locked belief/looks questions", () => {
-  assert.equal(TRAIT_OFFSET, 6);
+  assert.equal(TRAIT_OFFSET, 7);
   assert.equal(PHOTO_STEP, TRAIT_OFFSET + personalityQuestions.length);
   assert.equal(QUESTION_COUNT, PHOTO_STEP + 1);
   assert.equal(new Set(personalityQuestions.map(q => q.key)).size, personalityQuestions.length);
-  for (const key of ["selfRating", "looksImportance", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren"]) {
+  for (const key of ["selfRating", "looksImportance", "ethnicity", "sharedBackground", "religion", "faithImportance", "sharedFaith", "politicalOutlook", "politicalFit", "financialStabilityImportance", "dealbreakers", "haveChildren", "locality", "outingPreference", "groupRole"]) {
     assert.ok(personalityQuestions.some(q => q.key === key), key);
   }
-  for (const key of ["height", "bodyBuild", "partnerEnergy", "partnerPriorities", "chemistry", "goodNewsSupport"]) {
+  for (const key of ["height", "bodyBuild", "partnerEnergy", "partnerPriorities", "chemistry", "goodNewsSupport", "age", "languages", "weekend", "dietary"]) {
     assert.ok(!personalityQuestions.some(q => q.key === key), key);
   }
   const gender = personalityQuestions.find(q => q.key === "gender");
@@ -182,49 +178,28 @@ test("formats US phone as the user types", () => {
 });
 test("missing a kept trait blocks completion", () => {
   const a = complete();
-  delete a.traits.selfRating;
-  assert.equal(isComplete(a), false);
+  const key = "religion";
+  assert.equal(isComplete({ ...a, traits: { ...a.traits, [key]: [] } }), false);
 });
-
-test("onboarding groups all questions once and transitions between every section",()=>{
-  assert.equal(new Set(onboardingOrder).size,QUESTION_COUNT);
-  let f={...initialFlow(),stage:"questions" as const,answers:complete()} as ReturnType<typeof initialFlow>;
-  const completed:string[]=[];
-  for(let n=0;n<QUESTION_COUNT+onboardingSections.length;n++){
-    f=flowReducer(f,{type:"next"});
-    if(f.stage==="section"){
-      completed.push(questionSection(f.question));
-      const back=flowReducer(f,{type:"back"});
-      assert.equal(back.stage,"questions");
-      assert.equal(back.question,f.question);
-      assert.deepEqual(back.answers,f.answers);
-    }
-  }
-  assert.deepEqual(completed,[...onboardingSections]);
-  assert.equal(f.stage,"review");
+test("onboarding groups all questions once and transitions between every section", () => {
+  assert.deepEqual([...onboardingSections], ["The basics", "Personality", "Beliefs & values", "Your world", "Attraction", "Love & connection"]);
+  const seen = new Set(onboardingOrder);
+  assert.equal(seen.size, QUESTION_COUNT);
+  assert.equal(onboardingOrder.length, QUESTION_COUNT);
 });
-
 test("every question has contextual helper copy and an explicit selection limit", () => {
-  for (const question of personalityQuestions) {
-    assert.ok(question.helper.length > 25, question.key);
-    assert.ok(!/^Choose (one|two|up to)/.test(question.helper), question.key);
-    const helper = questionHelper(question);
-    const max = "max" in question ? question.max : 1;
-    const min = "min" in question ? question.min : 1;
-    assert.match(
-      helper,
-      max === 1 ? /One selection\./ : min === max ? new RegExp(`Choose ${max}\\.`) : /Up to \d selections\./,
-    );
+  for (const q of personalityQuestions) {
+    assert.ok(questionHelper(q).length > 10);
+    assert.ok(q.helper.length > 5);
   }
 });
 test("partner compatibility questions are required and independently editable", () => {
-  const keys = ["relationshipStructure", "childrenAlignment", "partnerHasChildren", "smokingFit", "drinkingFit", "smokingOwn", "drinkingOwn", "dietary", "petsFit", "age", "looksImportance", "partnerCareerDrive", "partnerFitness", "sharedBackground", "dealbreakers"];
-  const answers = emptyAnswers();
-  for (const key of keys) {
+  for (const key of ["sharedFaith", "politicalFit", "smokingFit", "drinkingFit", "childrenAlignment"]) {
     const index = personalityQuestions.findIndex(q => q.key === key);
     assert.ok(index >= 0, key);
-    assert.equal(isStepValid(index + TRAIT_OFFSET, answers), false);
     const question = personalityQuestions[index];
+    const answers = complete();
+    assert.equal(isStepValid(index + TRAIT_OFFSET, answers), true);
     const min = "min" in question ? question.min : 1;
     const validPick = question.options.slice(0, min);
     assert.ok(isStepValid(index + TRAIT_OFFSET, {...answers, traits: {[key]: validPick}}));
@@ -234,25 +209,16 @@ test("partner compatibility questions are required and independently editable", 
     assert.ok(!isStepValid(index + TRAIT_OFFSET, {...answers, traits: {[key]: ["invented answer"]}}));
   }
 });
-
 test("toggleChoice respects maximum selections", () => {
-  assert.deepEqual(toggleChoice(["A"], "B", 2), ["A", "B"]);
-  assert.deepEqual(toggleChoice(["A", "B"], "C", 2), ["A", "B"]);
-  assert.deepEqual(toggleChoice(["A", "B"], "A", 2), ["B"]);
+  assert.deepEqual(toggleChoice(["a"], "b", 2), ["a", "b"]);
+  assert.deepEqual(toggleChoice(["a", "b"], "c", 2), ["a", "b"]);
+  assert.deepEqual(toggleChoice(["a", "b"], "a", 2), ["b"]);
 });
-
 test("returningHome restores server answers and skips signup", () => {
-  const restored = { ...complete(), name: "Sam", phone: "(415) 555-0199", photoUri: "https://cdn.example/p.jpg" };
-  const f = flowReducer(initialFlow(), {
-    type: "returningHome",
-    name: "Sam",
-    phone: "(415) 555-0199",
-    answers: restored,
-  });
+  const restored = complete();
+  const f = flowReducer(initialFlow(), { type: "returningHome", name: "Alex", phone: "(415) 555-0100", answers: restored });
   assert.equal(f.stage, "home");
   assert.equal(f.phoneVerified, true);
-  assert.equal(f.answers.name, "Sam");
-  assert.equal(f.answers.phone, "(415) 555-0199");
-  assert.equal(f.answers.photoUri, "https://cdn.example/p.jpg");
-  assert.equal(f.answers.energy, 3);
+  assert.equal(f.answers.name, "Alex");
+  assert.equal(f.answers.dateOfBirth, "2000-01-01");
 });

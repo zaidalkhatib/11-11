@@ -1,15 +1,6 @@
 /** Pure helpers: map API profile/answers into mobile Answers (no React Native). */
 import type { AnswersSnapshot, Catalog, Profile } from "./contracts/client.ts";
-import { conversations, emptyAnswers, type Answers } from "./onboarding.ts";
-
-/** Provisional DOB from age trait — adult check only, not identity verification. */
-export function provisionalDobFromAge(ageLabel: string | undefined): string | null {
-  if (!ageLabel) return null;
-  const age = Number(ageLabel);
-  if (!Number.isInteger(age) || age < 18 || age > 120) return null;
-  const year = new Date().getFullYear() - age;
-  return `${year}-01-01`;
-}
+import { conversations, emptyAnswers, isAdultDob, type Answers } from "./onboarding.ts";
 
 function labelsFor(catalog: Catalog, questionId: string, choices: string[]): string[] {
   const question = catalog.questions.find((q) => q.id === questionId);
@@ -30,6 +21,7 @@ export function hydrateAnswersFromServer(
   answers.phone = phone;
   answers.photoUri = profile.photoUrl?.trim() || "";
   answers.city = "San Diego";
+  answers.dateOfBirth = isAdultDob(profile.dateOfBirth) ? profile.dateOfBirth : null;
   const raw = snapshot.answers ?? {};
   const energyLabels = labelsFor(catalog, "energy", raw.energy?.choices ?? []);
   const energyNum = Number(energyLabels[0] ?? raw.energy?.choices?.[0] ?? "");

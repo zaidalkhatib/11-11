@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hydrateAnswersFromServer, provisionalDobFromAge } from "../src/answers-hydrate.ts";
+import { hydrateAnswersFromServer } from "../src/answers-hydrate.ts";
+import { isAdultDob } from "../src/onboarding.ts";
 import type { Catalog, Profile, AnswersSnapshot } from "../src/contracts/client.ts";
 
 const catalog: Catalog = {
@@ -76,13 +77,14 @@ test("hydrateAnswersFromServer maps profile + labeled choices", () => {
   assert.equal(answers.name, "Alex");
   assert.equal(answers.phone, "(415) 555-0100");
   assert.equal(answers.photoUri, "https://cdn.example/alex.jpg");
+  assert.equal(answers.dateOfBirth, "1995-01-01");
   assert.equal(answers.energy, 3);
   assert.deepEqual(answers.conversations, ["Big ideas", "Food"]);
   assert.deepEqual(answers.traits.gender, ["Woman"]);
 });
 
-test("provisionalDobFromAge rejects minors and non-integers", () => {
-  assert.equal(provisionalDobFromAge("17"), null);
-  assert.equal(provisionalDobFromAge("25.5"), null);
-  assert.match(provisionalDobFromAge("30") ?? "", /^\d{4}-01-01$/);
+test("isAdultDob rejects minors and bad dates", () => {
+  assert.equal(isAdultDob("2015-01-01"), false);
+  assert.equal(isAdultDob("not-a-date"), false);
+  assert.equal(isAdultDob("2000-01-01"), true);
 });
