@@ -969,12 +969,8 @@ function Conditions({
         return;
       }
       if (result.state === "blocked") {
-        if ("issues" in result && Array.isArray(result.issues) && result.issues.length) {
-          const summary = result.issues
-            .slice(0, 4)
-            .map((issue: { questionId: string; code: string }) => `${issue.questionId}:${issue.code}`)
-            .join(", ");
-          setSaveError(`Could not map answers (${summary}).`);
+          if ("issues" in result && Array.isArray(result.issues) && result.issues.length) {
+          setSaveError("Some answers couldn’t save yet. Update the app or try again in a moment.");
         } else {
           const code = "code" in result ? result.code : "BLOCKED";
           setSaveError(`Could not prepare profile (${code}). Check answers and try again.`);
