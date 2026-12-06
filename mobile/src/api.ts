@@ -16,7 +16,7 @@ import {
   selectScheduledEvent,
   type Client,
 } from "./contracts/preview-adapter";
-import { clearAuthSession, deleteFirebaseAccount, getAuthIdToken, refreshAuthIdToken } from "./auth";
+import { clearAuthSession, deleteFirebaseAccount, getAuthIdToken, refreshAuthIdToken, signOutSession } from "./auth";
 import { isFirebaseConfigured } from "./firebase";
 import { isValidUsPhone, type Answers } from "./onboarding";
 import { hydrateAnswersFromServer, provisionalDobFromAge } from "./answers-hydrate.ts";
@@ -87,6 +87,13 @@ export function clearSession(): void {
   accessToken = null;
   client = null;
   clearAuthSession();
+}
+
+/** Clear API session and sign out of Firebase Auth. */
+export async function logoutSession(): Promise<void> {
+  accessToken = null;
+  client = null;
+  await signOutSession();
 }
 
 /** Erase Railway profile/answers (if any), then delete the Firebase Auth user. */

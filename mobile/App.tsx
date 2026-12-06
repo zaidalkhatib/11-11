@@ -74,6 +74,7 @@ import {
   fetchDinnerEvents,
   fetchInvitations,
   leaveEvent,
+  logoutSession,
   triggerMatcher,
   tryReturningLogin,
   updateProfileAndAnswers,
@@ -82,6 +83,7 @@ import { authErrorMessage, confirmPhoneCode, sendPhoneCode } from "./src/auth";
 import { isFirebaseConfigured } from "./src/firebase";
 import { uploadProfilePhoto } from "./src/photo";
 import { registerDevicePushToken } from "./src/push";
+import { AccountScreen } from "./src/AccountScreen";
 
 type InviteEntranceState = { itineraryId: string; title: string; meta: string };
 type HomeTab = "Events" | "Invites" | "You";
@@ -1021,6 +1023,7 @@ function Home({ answers, reduce }: { answers: Answers; reduce: boolean }) {
   const [apiReady, setApiReady] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const plansRef = useRef(plans);
   plansRef.current = plans;
   const apiReadyRef = useRef(apiReady);
@@ -1229,22 +1232,37 @@ function Home({ answers, reduce }: { answers: Answers; reduce: boolean }) {
       ) : null}
       {panel === "You" ? <ScrollView contentContainerStyle={[s.homeScroll, { paddingBottom: 120 }]}>
         <ProfileEditor answers={answers} patch={patch=>dispatch({type:"answer",patch})}/>
-        <View style={{ marginTop: 36, gap: 14 }}>
-          <Text style={s.sectionTitle}>Account</Text>
-          <Text style={s.helper}>
-            Permanently remove your profile, answers, and phone sign-in from 11:11.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Delete account"
-            onPress={() => setConfirmDelete(true)}
-            style={[s.resetButton, { borderColor: color.accent }]}
-          >
-            <Text style={{ color: color.accent, fontFamily: serif, fontSize: 16 }}>Delete account</Text>
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open account settings"
+          onPress={() => setAccountOpen(true)}
+          style={[s.resetButton, { marginTop: 28 }]}
+        >
+          <Text style={{ color: color.ink, fontFamily: serif, fontSize: 16 }}>Account</Text>
+        </Pressable>
       </ScrollView> : null}
     </Animated.View>
+    <AccountScreen
+      visible={accountOpen}
+      answers={answers}
+      onClose={() => setAccountOpen(false)}
+      onPatch={(patch) => dispatch({ type: "answer", patch })}
+      onLogout={() => {
+        void (async () => {
+          setAccountOpen(false);
+          await logoutSession();
+          setOpenedInviteId(null);
+          setInviteEntrance(null);
+          dispatch({ type: "reset" });
+          planDispatch({ type: "reset" });
+          router.replace("/");
+        })();
+      }}
+      onDeleteAccount={() => {
+        setAccountOpen(false);
+        setConfirmDelete(true);
+      }}
+    />
     <Modal
       visible={confirmDelete}
       transparent

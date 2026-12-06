@@ -53,6 +53,13 @@ export function clearAuthSession(): void {
   verificationId = null;
 }
 
+/** Sign out of Firebase without deleting the account. */
+export async function signOutSession(): Promise<void> {
+  clearAuthSession();
+  if (!isFirebaseConfigured()) return;
+  await signOut(getFirebaseAuth()).catch(() => undefined);
+}
+
 /** Permanently remove the Firebase Auth user, then sign out. No-op if none signed in. */
 export async function deleteFirebaseAccount(): Promise<void> {
   if (!isFirebaseConfigured()) {
