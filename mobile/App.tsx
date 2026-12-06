@@ -912,7 +912,7 @@ function Conditions({
         <Reveal reduce={reduce}>
           <Text style={s.eyebrow}>BEFORE YOU CONTINUE</Text>
           <Text accessibilityRole="header" style={s.questionTitle}>
-            Conditions.
+            Terms & privacy.
           </Text>
           <Text style={s.helper}>
             Tick every box to create your profile. Open each document, read it, and accept only if you agree.
@@ -950,15 +950,12 @@ function Conditions({
           </View>
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="Open all conditions documents"
+            accessibilityLabel="Open Terms of Service"
             onPress={() => setDocId("terms")}
             style={[s.textButton, { marginTop: 18 }]}
           >
-            <Text style={s.edit}>View all conditions pages</Text>
+            <Text style={s.edit}>View Terms, Privacy, and related policies</Text>
           </Pressable>
-          <Text style={s.inputNote}>
-            Have a lawyer review these conditions before public launch.
-          </Text>
           {saveError ? <Text style={[s.helper, { color: color.accent, marginTop: 16 }]}>{saveError}</Text> : null}
         </Reveal>
       </ScrollView>
@@ -975,7 +972,7 @@ function Conditions({
             <ScreenHeader onBack={() => setDocId(null)} />
             {openDoc ? (
               <ScrollView contentContainerStyle={s.reviewScroll}>
-                <Text style={s.eyebrow}>CONDITIONS</Text>
+                <Text style={s.eyebrow}>LEGAL</Text>
                 <Text style={s.questionTitle}>{openDoc.title}</Text>
                 <Text style={s.helper}>Updated {openDoc.updated}</Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 18, marginBottom: 8 }}>
@@ -984,10 +981,11 @@ function Conditions({
                       key={doc.id}
                       accessibilityRole="button"
                       accessibilityState={{ selected: doc.id === openDoc.id }}
+                      accessibilityLabel={doc.title}
                       onPress={() => setDocId(doc.id)}
                       style={[s.docChip, doc.id === openDoc.id && s.docChipOn]}
                     >
-                      <Text style={[s.docChipText, doc.id === openDoc.id && { color: color.ink }]}>{doc.title}</Text>
+                      <Text style={[s.docChipText, doc.id === openDoc.id && { color: color.ink }]}>{doc.shortTitle}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -1229,16 +1227,22 @@ function Home({ answers, reduce }: { answers: Answers; reduce: boolean }) {
           />
         )
       ) : null}
-      {panel === "You" ? <ScrollView contentContainerStyle={s.homeScroll}>
+      {panel === "You" ? <ScrollView contentContainerStyle={[s.homeScroll, { paddingBottom: 120 }]}>
         <ProfileEditor answers={answers} patch={patch=>dispatch({type:"answer",patch})}/>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Delete account"
-          onPress={() => setConfirmDelete(true)}
-          style={[s.resetButton, { marginTop: 28, marginBottom: 40 }]}
-        >
-          <Text style={{ color: color.ink, fontFamily: serif, fontSize: 16 }}>Delete account</Text>
-        </Pressable>
+        <View style={{ marginTop: 36, gap: 14 }}>
+          <Text style={s.sectionTitle}>Account</Text>
+          <Text style={s.helper}>
+            Permanently remove your profile, answers, and phone sign-in from 11:11.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            onPress={() => setConfirmDelete(true)}
+            style={[s.resetButton, { borderColor: color.accent }]}
+          >
+            <Text style={{ color: color.accent, fontFamily: serif, fontSize: 16 }}>Delete account</Text>
+          </Pressable>
+        </View>
       </ScrollView> : null}
     </Animated.View>
     <Modal

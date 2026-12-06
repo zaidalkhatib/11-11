@@ -9,7 +9,10 @@ export type ConditionDocId =
 
 export type ConditionDoc = {
   id: ConditionDocId;
+  /** Full document title shown as the reader headline. */
   title: string;
+  /** Short label for chips / switcher. */
+  shortTitle: string;
   updated: string;
   sections: { heading: string; body: string }[];
 };
@@ -21,7 +24,7 @@ export type ConditionCheckbox = {
 };
 
 const COMPANY = "11:11 Dates";
-const WEBSITE = "https://11-11-if169chxh-zaid-alkhatibs-projects.vercel.app/";
+const WEBSITE = "https://11-11-zeta.vercel.app/";
 const ADDRESS = "6439 Reflection Drive, Apt 207, San Diego, CA 92124";
 const CANCEL_EMAIL = "1111datesapp@gmail.com";
 const SUPPORT_EMAIL = "1111datesapp@gmail.com";
@@ -30,12 +33,13 @@ const EFFECTIVE = "November 26, 2026";
 export const conditionDocuments: ConditionDoc[] = [
   {
     id: "terms",
-    title: "Terms of Service, Liability Waiver, Assumption of Risk & Dispute Resolution",
+    title: "Terms of Service",
+    shortTitle: "Terms",
     updated: EFFECTIVE,
     sections: [
       {
-        heading: "Agreement header",
-        body: `Effective Date: ${EFFECTIVE}. Last Updated: ${EFFECTIVE}. Company: ${COMPANY}. Operating As: 11:11. Website: ${WEBSITE}. Governing Jurisdiction: California, United States.`,
+        heading: "Effective date & company",
+        body: `Effective Date: ${EFFECTIVE}. Last Updated: ${EFFECTIVE}. Company: ${COMPANY}. Operating As: 11:11. Website: ${WEBSITE}. Governing Jurisdiction: California, United States. This document includes the Terms of Service, Liability Waiver, Assumption of Risk, and Dispute Resolution Agreement.`,
       },
       {
         heading: "1. Acceptance of Agreement",
@@ -141,11 +145,12 @@ export const conditionDocuments: ConditionDoc[] = [
   },
   {
     id: "membership",
-    title: "Paid Membership & Automatic Renewal Agreement",
+    title: "Membership & Automatic Renewal",
+    shortTitle: "Membership",
     updated: EFFECTIVE,
     sections: [
       {
-        heading: "Agreement header",
+        heading: "Effective date & company",
         body: `Company: ${COMPANY}, operating as 11:11. Business Address: ${ADDRESS}. Cancellation Email: ${CANCEL_EMAIL}. Effective Date: ${EFFECTIVE}. Membership Agreement Version: 1.0.`,
       },
       {
@@ -217,6 +222,7 @@ export const conditionDocuments: ConditionDoc[] = [
   {
     id: "privacy",
     title: "Privacy Policy",
+    shortTitle: "Privacy",
     updated: EFFECTIVE,
     sections: [
       {
@@ -256,6 +262,7 @@ export const conditionDocuments: ConditionDoc[] = [
   {
     id: "community",
     title: "Community Guidelines",
+    shortTitle: "Community",
     updated: EFFECTIVE,
     sections: [
       {
@@ -283,6 +290,7 @@ export const conditionDocuments: ConditionDoc[] = [
   {
     id: "safety",
     title: "Safety Policy",
+    shortTitle: "Safety",
     updated: EFFECTIVE,
     sections: [
       {
