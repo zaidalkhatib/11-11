@@ -108,6 +108,38 @@ export async function deleteAccount(): Promise<void> {
   client = null;
 }
 
+/** Old production catalogs used a left–right spectrum; map party labels when needed. */
+const POLITICAL_LEGACY: Record<string, string> = {
+  Democrat: "Left-leaning",
+  Republican: "Right-leaning",
+  Independent: "Independent or mixed",
+  Libertarian: "Independent or mixed",
+  Other: "Not politically engaged",
+  "Prefer not to say": "Prefer not to say",
+};
+
+function adaptTraitsForCatalog(
+  catalog: { questions: { id: string; options: { label: string }[] }[] },
+  traits: Record<string, string[]>,
+): Record<string, string[]> {
+  const byId = new Map(catalog.questions.map((q) => [q.id, q]));
+  const out: Record<string, string[]> = {};
+  for (const [id, labels] of Object.entries(traits)) {
+    const q = byId.get(id);
+    if (!q || !labels.length) continue;
+    const optionLabels = new Set(q.options.map((o) => o.label));
+    const mapped = labels.map((label) => {
+      if (optionLabels.has(label)) return label;
+      if (id === "politicalOutlook" && POLITICAL_LEGACY[label] && optionLabels.has(POLITICAL_LEGACY[label])) {
+        return POLITICAL_LEGACY[label];
+      }
+      return null;
+    });
+    if (mapped.every((m) => m !== null)) out[id] = mapped as string[];
+  }
+  return out;
+}
+
 export function previewFromAnswers(answers: Answers) {
   return {
     name: answers.name,
@@ -151,7 +183,9 @@ export async function createProfileAndAnswers(answers: Answers) {
   if (saved.state !== "acknowledged") return saved;
   const snapshot = await api.answers();
   const consented = new Set(catalog.questions.filter((q) => q.sensitive).map((q) => q.id));
-  const plan = prepareAnswers(catalog, previewFromAnswers(answers), consented);
+  const preview = previewFromAnswers(answers);
+  preview.traits = adaptTraitsForCatalog(catalog, answers.traits);
+  const plan = prepareAnswers(catalog, preview, consented);
   const batch = await savePreparedAnswers(api, plan, snapshot);
   return batch;
 }
