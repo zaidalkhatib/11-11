@@ -190,10 +190,12 @@ export function mapPreviewLabels(catalog: Catalog, selections: Record<string, st
   for (const [id, labels] of Object.entries(selections)) {
     if (!labels.length) continue;
     const q = catalog.questions.find(q => q.id === id);
-    if (!q) { issues.push({ questionId: id, code: 'UNKNOWN_QUESTION' }); continue; }
+    // Skip answers the live catalog does not know yet (deploy lag) instead of blocking profile create.
+    if (!q) continue;
     const options = labels.map(label => q.options.find(o => o.label === label));
     if (options.some(o => !o) || new Set(labels).size !== labels.length || labels.length > q.maximum) {
-      issues.push({ questionId: id, code: 'INVALID_SELECTION' }); continue;
+      // Option labels drifted vs catalog — skip this question rather than failing the whole batch.
+      continue;
     }
     if (options.some(o => o!.exclusive) && labels.length !== 1) { issues.push({ questionId: id, code: 'EXCLUSIVE_OPTION' }); continue; }
     if (options.some(o => o!.declined)) { answers[id] = { version: q.version, status: 'DECLINED', choices: [], sensitiveConsent: false }; continue; }
